@@ -5,10 +5,10 @@ import {
   compararId,
   empleadoTopProductoEnSede,
   esVentaValida,
+  lineasSinStock,
   masVendido,
   paginar,
   sedesConMenosVentas,
-  siguienteId,
   totalVentas,
   ventasInvalidas,
   ventasPorEmpleado,
@@ -125,9 +125,11 @@ describe('utilidades', () => {
     expect(paginar(items, 3)).toEqual([40, 41, 42, 43, 44]);
   });
 
-  it('sugiere el siguiente id', () => {
-    expect(siguienteId([])).toBe(1);
-    expect(siguienteId([3, 9, 4])).toBe(10);
+  it('detecta las líneas sin stock en la sede del empleado antes de vender', () => {
+    // 10: 5 unidades en la sede 1; 11: fila con 0; 12: la sede no lo tiene.
+    expect(lineasSinStock('1000001', [10, 11, 12], porCedula, stockPorClave)).toEqual([11, 12]);
+    expect(lineasSinStock('200003', [10], porCedula, stockPorClave)).toEqual([]);
+    expect(lineasSinStock('999', [10], porCedula, stockPorClave)).toEqual([10]);
   });
 
   it('agrupa las líneas por venta', () => {

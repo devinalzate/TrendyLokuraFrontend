@@ -1,7 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 /**
- * Validadores con las mismas reglas del contrato v2 (formatos, rangos, obligatorios).
+ * Validadores con las mismas reglas del contrato v3 (formatos, rangos, obligatorios).
  * Cada error lleva su mensaje para mostrarlo junto al campo.
  */
 

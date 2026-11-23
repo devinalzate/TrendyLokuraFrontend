@@ -1,97 +1,60 @@
 import { inject, Injectable } from '@angular/core';
-import { claveStock } from '../calculos/ventas';
+import { lineasSinStock } from '../calculos/ventas';
 import { Datos } from './datos';
-import { Empleado, Venta } from './modelos';
-import { EmpleadosApi, SedesApi, StockApi, VentasApi } from './recursos';
+import { Empleado, VentaNueva, VentaRegistrada } from './modelos';
+import { EmpleadosApi, SedesApi, VentasApi } from './recursos';
 
-/** Resultado de una operación de varias peticiones (no hay transacción conjunta). */
+/** Resultado de una operación de negocio, para informarlo al usuario. */
 export interface Resultado {
-  /** Todo salió bien, incluidos los pasos secundarios (por ejemplo, el stock). */
+  /** Todo salió bien, incluidos los pasos secundarios. */
   ok: boolean;
-  /** La acción principal se hizo (la línea se guardó o se eliminó), aunque un paso secundario fallara. */
+  /** La acción principal se hizo, aunque un paso secundario fallara. */
   hecho: boolean;
-  /** Qué se guardó y qué falló, para informarlo al usuario. */
+  /** Qué se guardó y qué falló. */
   detalle: string;
 }
 
-/**
- * Operaciones que necesitan varias peticiones al backend. Se envían en orden y,
- * si una falla, se informa qué quedó guardado.
- */
+/** Operaciones de negocio sobre el contrato v3. */
 @Injectable({ providedIn: 'root' })
 export class Operaciones {
   private readonly datos = inject(Datos);
   private readonly ventas = inject(VentasApi);
-  private readonly stock = inject(StockApi);
   private readonly sedes = inject(SedesApi);
   private readonly empleados = inject(EmpleadosApi);
 
   /**
-   * Registra una línea de venta y descuenta una unidad del stock de la sede del empleado.
-   * Regla: la sede del empleado debe tener el producto y al menos una unidad.
+   * Registra una venta con todas sus líneas en un solo POST. El backend asigna `id_venta`,
+   * descuenta una unidad de stock por línea en la sede del empleado y guarda todo o nada.
+   * Antes de enviar, el front revisa la regla de la sede con los datos cargados.
    */
-  async registrarLinea(v: Venta): Promise<Resultado> {
-    const nombre = this.nombreProducto(v.id_producto);
-    const sede = this.datos.empleadoPorCedula().get(v.id_empleado)?.id_sede;
-    if (sede === undefined || !this.datos.stockPorClave().has(claveStock(v.id_producto, sede))) {
-      return { ok: false, hecho: false, detalle: `${nombre}: la sede del empleado no tiene este producto.` };
-    }
-    let actual;
-    try {
-      actual = await this.stock.consultar(v.id_producto, sede);
-    } catch {
-      return { ok: false, hecho: false, detalle: `${nombre}: no se pudo consultar el stock.` };
-    }
-    if (actual.cantidad < 1) {
-      return { ok: false, hecho: false, detalle: `${nombre}: sin unidades en la sede; no se puede vender.` };
-    }
-    try {
-      await this.ventas.crear(v);
-    } catch {
-      return { ok: false, hecho: false, detalle: `${nombre}: no se guardó la línea de venta.` };
-    }
-    try {
-      await this.stock.actualizar([v.id_producto, sede], {
-        cantidad: actual.cantidad - 1,
-        pto_recompra: actual.pto_recompra,
-      });
-    } catch {
+  async registrarVenta(venta: VentaNueva): Promise<Resultado & { registrada?: VentaRegistrada }> {
+    const sinStock = lineasSinStock(
+      venta.id_empleado,
+      venta.lineas.map((l) => l.id_producto),
+      this.datos.empleadoPorCedula(),
+      this.datos.stockPorClave(),
+    );
+    if (sinStock.length) {
+      const nombres = sinStock.map((id) => this.nombreProducto(id)).join(', ');
       return {
         ok: false,
-        hecho: true,
-        detalle: `${nombre}: la venta se guardó, pero no se descontó el stock. Ajústalo desde Productos.`,
+        hecho: false,
+        detalle: `Sin unidades en la sede del empleado: ${nombres}. No se registró la venta.`,
       };
     }
-    return { ok: true, hecho: true, detalle: `${nombre}: guardada.` };
-  }
-
-  /** Elimina una línea de venta y devuelve la unidad al stock de la sede del empleado. */
-  async eliminarLinea(v: Venta): Promise<Resultado> {
-    const nombre = this.nombreProducto(v.id_producto);
     try {
-      await this.ventas.eliminar(v.id_venta, v.id_producto);
-    } catch {
-      return { ok: false, hecho: false, detalle: `${nombre}: no se eliminó la línea.` };
-    }
-    const sede = this.datos.empleadoPorCedula().get(v.id_empleado)?.id_sede;
-    // Si la sede no tiene el producto (venta inválida), no hay unidad que devolver.
-    if (sede === undefined || !this.datos.stockPorClave().has(claveStock(v.id_producto, sede))) {
-      return { ok: true, hecho: true, detalle: `${nombre}: eliminada (sin stock que devolver).` };
-    }
-    try {
-      const actual = await this.stock.consultar(v.id_producto, sede);
-      await this.stock.actualizar([v.id_producto, sede], {
-        cantidad: actual.cantidad + 1,
-        pto_recompra: actual.pto_recompra,
-      });
-    } catch {
+      const registrada = await this.ventas.crear(venta);
+      await this.datos.recargar('ventas', 'stock');
       return {
-        ok: false,
+        ok: true,
         hecho: true,
-        detalle: `${nombre}: la línea se eliminó, pero no se devolvió la unidad al stock.`,
+        detalle: `Venta ${registrada.id_venta} registrada (${registrada.lineas.length} ${registrada.lineas.length === 1 ? 'producto' : 'productos'}).`,
+        registrada,
       };
+    } catch {
+      // El interceptor ya mostró el error del backend (por ejemplo, 409 sin stock suficiente).
+      return { ok: false, hecho: false, detalle: 'No se registró la venta; no se guardó ninguna línea.' };
     }
-    return { ok: true, hecho: true, detalle: `${nombre}: eliminada y unidad devuelta al stock.` };
   }
 
   /**

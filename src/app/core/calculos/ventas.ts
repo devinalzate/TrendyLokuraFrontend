@@ -148,9 +148,22 @@ export function paginar<T>(items: T[], pagina: number, tamano = 20): T[] {
   return items.slice(inicio, inicio + tamano);
 }
 
-/** Siguiente id sugerido: el mayor existente + 1 (o 1 si no hay). */
-export function siguienteId(ids: number[]): number {
-  return ids.length ? Math.max(...ids) + 1 : 1;
+/**
+ * Productos de una venta nueva que no se pueden vender: la sede del empleado no los tiene
+ * o no le quedan unidades. El backend también lo revisa (409); el front avisa antes de enviar.
+ * Devuelve los id_producto con problema, en el orden recibido.
+ */
+export function lineasSinStock(
+  idEmpleado: string,
+  idsProducto: number[],
+  empleados: Map<string, Empleado>,
+  stock: Map<string, Stock>,
+): number[] {
+  const sede = empleados.get(idEmpleado)?.id_sede;
+  return idsProducto.filter((id) => {
+    const fila = sede === undefined ? undefined : stock.get(claveStock(id, sede));
+    return !fila || fila.cantidad < 1;
+  });
 }
 
 /** Agrupa las líneas por id_venta, en orden de id. */

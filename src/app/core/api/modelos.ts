@@ -1,5 +1,5 @@
 /**
- * Modelos de datos del contrato v2 (docs/backend/contrato-endpoints-v2.md).
+ * Modelos de datos del contrato v3 (docs/backend/contrato-endpoints-v3.md).
  * Los campos se copian tal cual, en snake_case.
  */
 
@@ -52,6 +52,27 @@ export interface Venta {
   id_empleado: string;
   id_cliente: string;
   descuento: number;
+}
+
+/** Una línea al registrar una venta. Sin descuento, el backend usa 0. */
+export interface LineaNueva {
+  id_producto: number;
+  descuento?: number;
+}
+
+/** Cuerpo de POST /api/ventas: el backend asigna `id_venta` y descuenta el stock. */
+export interface VentaNueva {
+  id_empleado: string;
+  id_cliente: string;
+  lineas: LineaNueva[];
+}
+
+/** Respuesta de POST /api/ventas y de GET /api/ventas/{id_venta}. */
+export interface VentaRegistrada {
+  id_venta: number;
+  id_empleado: string;
+  id_cliente: string;
+  lineas: Venta[];
 }
 
 /** Acumulado de ventas (tabla ventas_por_empleado): uno por empleado. */
