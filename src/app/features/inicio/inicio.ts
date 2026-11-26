@@ -13,6 +13,7 @@ import {
   selector: 'app-inicio',
   imports: [RouterLink],
   templateUrl: './inicio.html',
+  styleUrl: './inicio.css',
 })
 export class Inicio {
   protected readonly datos = inject(Datos);
