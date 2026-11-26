@@ -1,8 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Datos } from '../../core/api/datos';
+import {
+  masVendido,
+  sedesConMenosVentas,
+  totalVentas,
+  ventasPorEmpleado,
+  ventasPorProducto,
+} from '../../core/calculos/ventas';
 
-/** Provisional: lo reemplaza la rama feature/inicio (docs/plan-ramas.md). */
 @Component({
   selector: 'app-inicio',
-  template: `<h1 class="titulo-seccion">Inicio</h1><p>En construcción.</p>`,
+  imports: [RouterLink],
+  templateUrl: './inicio.html',
 })
-export class Inicio {}
+export class Inicio {
+  protected readonly datos = inject(Datos);
+
+  protected readonly hayVentas = computed(() => this.datos.ventas().length > 0);
+
+  protected readonly productoTop = computed(() =>
+    masVendido(this.datos.productos(), (p) => p.id_producto, ventasPorProducto(this.datos.ventas())),
+  );
+
+  protected readonly empleadoTop = computed(() =>
+    masVendido(this.datos.empleados(), (e) => e.cedula, ventasPorEmpleado(this.datos.ventas())),
+  );
+
+  protected readonly sedesMenos = computed(() =>
+    this.hayVentas()
+      ? sedesConMenosVentas(this.datos.sedes(), this.datos.ventas(), this.datos.empleadoPorCedula())
+      : [],
+  );
+
+  protected readonly total = computed(() => totalVentas(this.datos.ventas()));
+
+  protected readonly idsSedesMenos = computed(() =>
+    this.sedesMenos()
+      .map((s) => s.item.id_sede)
+      .join(','),
+  );
+}
