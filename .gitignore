@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+
+# Build y caché
+dist/
+.angular/
+coverage/
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.DS_Store
+Thumbs.db
