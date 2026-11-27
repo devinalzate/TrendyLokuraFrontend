@@ -52,7 +52,27 @@ Proyecto de semestre de Bases de Datos: una cadena de tiendas de cosméticos ("T
 ## Estado
 - El proyecto Angular **todavía no está inicializado**. Solo existe la documentación base.
 
-## Posibles siguientes pasos
-- Completar `docs/objetivo.md`, `docs/especificaciones.md`, `docs/practicas.md` y `docs/spec.md` conversando.
-- Inicializar el proyecto Angular y confirmar las versiones en `docs/stack.md`.
-- Pedir CORS al equipo del backend.
+## Estado del repositorio (2026-11-26)
+- Público en https://github.com/devinalzate/TrendyLokuraFrontend, rama `main`. Commit inicial `2d424a9`.
+
+## Pendientes para la próxima sesión
+
+### Documentación (se completa conversando, no por cuenta propia)
+1. **`docs/objetivo.md`:** objetivo general, objetivos específicos, usuarios de la app y lo que queda fuera de alcance.
+2. **`docs/spec.md`:** es el documento principal.
+   - Definir las pantallas y su estructura. Insumos de la conversación del 2026-11-25: lista de 13 vistas candidatas (CRUD de las 9 tablas, panel de inicio, detalle de sede, demostración de integridad y guía de alta inicial).
+   - Funciones ya planteadas por el equipo: detalle de sede con sus empleados y sus comisiones; todos los empleados con sus comisiones y un reporte; productos filtrados por categoría y proveedor; producto más vendido, sedes con menos ventas, total vendido y empleado que más vende, cada uno con su detalle. Ver "Análisis de funciones del front".
+   - Asignar los endpoints de cada pantalla, la navegación, los reportes y cálculos en el front, y el manejo de errores.
+   - La sección "Paleta de colores y estilo visual" queda reservada para la compañera.
+3. **`docs/especificaciones.md`:** requisitos funcionales y no funcionales, restricciones y dependencias del backend.
+4. **`docs/practicas.md`:** convenciones de código, carpetas, consumo de la API, Bootstrap, pruebas y git.
+5. **`docs/stack.md`:** versiones exactas y cómo encaja Vite con Angular (el CLI usa Vite en el servidor de desarrollo; Vitest para pruebas). Librería para generar reportes (PDF o CSV).
+
+### Decisiones abiertas
+- **`.env` en Angular:** Angular no lee `.env` de forma nativa (usa `environment.ts`). Decidir si se agrega una herramienta para leer `.env` o se usan los `environment.ts`, y actualizar el README y `.env.example`.
+- **CORS o proxy:** pedir CORS al backend y/o configurar el proxy del servidor de desarrollo.
+- **Nombres del grupo en el repo público** (README y `context.md`): confirmar si se dejan.
+- **Preguntas para el backend:** si `descuento` es un porcentaje; si agregarán endpoints de reportes (recomendables, no obligatorios).
+
+### Después de la documentación
+- Inicializar el proyecto Angular dentro de este repo y completar en el README los comandos de instalación, ejecución, pruebas, build y despliegue, y la estructura de `src/`.
