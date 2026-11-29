@@ -4,7 +4,7 @@ Interfaz web de **Trendy Lokura**, una cadena de tiendas de cosméticos con sede
 
 La aplicación consume la API REST del backend: https://github.com/devinalzate/TrendyLokuraBackend
 
-> **Estado:** el proyecto Angular todavía no está inicializado. La spec de pantallas, el objetivo y las especificaciones están en borrador para revisión (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
+> **Estado:** el proyecto Angular todavía no está inicializado. La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
 
 ## Stack tecnológico
 
@@ -26,19 +26,19 @@ Detalle y versiones en [`docs/stack.md`](docs/stack.md).
 
 1. Clonar el repositorio.
 2. Instalar dependencias.
-3. Configurar el `.env` (ver la sección siguiente).
+3. Revisar la URL de la API en los archivos de entorno (ver la sección siguiente).
 4. Levantar el backend (ver su README).
 5. Iniciar el servidor de desarrollo.
 
-## Variables de entorno (`.env`)
+## Configuración de entorno (`environment.ts`)
 
-Copiar [`.env.example`](.env.example) como `.env` y ajustar los valores. El archivo `.env` no se sube al repositorio.
+No se usa `.env`: la configuración va en los archivos de entorno nativos de Angular, dentro de `src/environments/`. Angular cambia uno por otro según la configuración de build.
 
-| Variable | Descripción | Valor por defecto |
+| Valor | Descripción | Valor por defecto |
 |---|---|---|
-| `API_URL` | URL base de la API del backend | `http://localhost:8080/api` |
+| `apiUrl` | URL base de la API del backend | `http://localhost:8080/api` |
 
-*Pendiente:* el nombre definitivo de las variables y cómo las lee Angular.
+*Pendiente:* los archivos exactos y su contenido, al inicializar el proyecto.
 
 ### Conexión con el backend (CORS)
 
@@ -55,7 +55,7 @@ El backend corre en otro origen (`http://localhost:8080`), así que el navegador
 
 ## Despliegue
 
-*Pendiente.*
+Fuera del alcance del proyecto: la aplicación se ejecuta en local.
 
 ## Estructura del repositorio
 
@@ -64,7 +64,6 @@ TrendyLokuraFrontend/
 ├── README.md              Este archivo
 ├── context.md             Contexto del proyecto (modelo, contrato, decisiones)
 ├── CLAUDE.md              Instrucciones para asistentes de IA
-├── .env.example           Plantilla de variables de entorno
 └── docs/                  Documentación
     ├── objetivo.md        Objetivo principal del proyecto
     ├── especificaciones.md  Requisitos y restricciones
@@ -86,7 +85,3 @@ TrendyLokuraFrontend/
 | Ver un endpoint, sus campos o sus errores | [`docs/backend/contrato-endpoints-v2.md`](docs/backend/contrato-endpoints-v2.md) |
 | Conocer las convenciones del equipo | [`docs/practicas.md`](docs/practicas.md) |
 | Ver la tecnología y sus versiones | [`docs/stack.md`](docs/stack.md) |
-
-## Equipo
-
-Paula Natalia Rincón, Ladi Yolima Martínez, Devin Santiago Alzate, Bettsy Liliana Garcés y Juan Camilo Moreno.

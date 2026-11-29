@@ -1,6 +1,6 @@
 # Especificaciones del proyecto
 
-> **Estado (2026-11-29):** borrador para revisión. El detalle de cada pantalla está en [`spec.md`](spec.md). Lo marcado **Propuesta** o **Pendiente** no se ha aprobado.
+> **Estado (2026-11-29):** revisado con el equipo. El detalle de cada pantalla está en [`spec.md`](spec.md).
 
 ## Requisitos funcionales
 
@@ -11,36 +11,38 @@
 ### Inicio
 - **RF-03.** Muestra en una cuadrícula de 2×2: el producto más vendido, las 3 sedes con menos ventas, el número total de ventas y el empleado que más vende.
 - **RF-04.** Cada tarjeta, salvo la del total, tiene "ver detalles" que lleva a la sección correspondiente con el registro ya abierto o resaltado.
-- **RF-05.** Si no hay ventas registradas, muestra 0.
+- **RF-05.** Si no hay ventas registradas, todas las tarjetas muestran 0. Los empates se resuelven por orden de id (gana el menor).
 
 ### Sedes
-- **RF-06.** Lista las sedes como tarjetas (nombre e id), con paginación de 20.
+- **RF-06.** Lista las sedes como tarjetas (nombre e id), ordenadas por nombre, con paginación de 20.
 - **RF-07.** Al llegar desde Inicio, las 3 sedes con menos ventas aparecen primero y resaltadas.
 - **RF-08.** El detalle de una sede muestra su administrador, su número de ventas y sus empleados (con enlace al detalle de cada uno).
 - **RF-09.** Permite registrar, editar y eliminar sedes. El administrador solo se elige entre los empleados de la sede.
 
 ### Empleados
-- **RF-10.** Lista los empleados con su inicial estilizada, su nombre y "ver detalles".
-- **RF-11.** Permite buscar empleados y filtrarlos por sede y por un rango de número de ventas.
+- **RF-10.** Lista los empleados, con paginación de 20, mostrando su inicial estilizada, su nombre y "ver detalles".
+- **RF-11.** Permite buscar empleados por nombre o cédula (coincidencia parcial) y filtrarlos por sede y por un rango de número de ventas.
 - **RF-12.** El detalle muestra cédula, nombre, correo, sueldo, sede, si es administrador, número de ventas, comisión y acumulado.
 - **RF-13.** Permite registrar, editar y eliminar empleados. Si a un administrador se le cambia la sede, la sede anterior queda sin administrador.
-- **RF-14. Propuesta:** permite registrar, consultar, editar y eliminar ventas, y gestionar la comisión y el acumulado de cada empleado.
+- **RF-14.** Permite registrar, consultar, editar y eliminar ventas, y gestionar la comisión y el acumulado de cada empleado.
 
 ### Productos
-- **RF-15.** Lista los productos como tarjetas, con filtro por categoría.
+- **RF-15.** Lista los productos como tarjetas, con paginación de 20 y filtro por categoría. Cada tarjeta muestra los datos del producto sin ids: nombre, precio y los nombres de su categoría, proveedor y sede de registro.
 - **RF-16.** El detalle muestra las sedes donde el producto tiene stock, incluidas las de cantidad 0.
-- **RF-17.** El detalle por sede muestra el nombre de la sede, el stock, el aviso de recompra, el número de ventas del producto en esa sede y el empleado que más lo vende.
+- **RF-17.** El detalle por sede muestra el nombre de la sede, el stock y su punto de recompra, el número de ventas del producto en esa sede y el empleado que más lo vende.
 - **RF-18.** Permite crear (con stock inicial opcional), editar y eliminar productos, agregar un producto a una sede y editar su stock.
 - **RF-19.** Permite registrar, editar y eliminar categorías y proveedores desde sus propios pop-ups.
-- **RF-20. Propuesta:** permite quitar un producto de una sede si no tiene ventas en ella.
+- **RF-20.** Permite quitar un producto de una sede si no tiene ventas en ella.
+- **RF-21.** Al registrar una línea de venta, descuenta una unidad del stock del producto en la sede del empleado; si la cantidad es 0, la venta se bloquea. Al eliminar una línea, devuelve esa unidad.
+- **RF-22.** Categoría y proveedor de un producto se eligen por separado; el proveedor puede ser distinto al de la categoría.
 
 ## Requisitos no funcionales
 
-> **Pendiente:** no se han discutido. Posibles temas: idioma de la interfaz, adaptación a celular, navegadores soportados y despliegue.
+No se definen requisitos de idioma, adaptación a celular, navegadores soportados ni despliegue (ver "Fuera de alcance" en [`objetivo.md`](objetivo.md)).
 
 Derivados del contrato v2:
 - **RNF-01.** Validar los formularios antes de enviarlos, con las mismas reglas del contrato (formatos, rangos, obligatorios).
-- **RNF-02.** Mostrar mensajes de error comprensibles y no exponer detalles internos ante un 500.
+- **RNF-02.** Mostrar mensajes de error comprensibles y no exponer detalles internos ante un 500. Se muestra el texto `error` que envía el backend. Los errores se muestran como alertas propias en la parte superior de la pantalla (tarjeta con fondo rojo claro), no con los diálogos del navegador.
 - **RNF-03.** Pedir confirmación antes de cualquier eliminación.
 
 ## Restricciones
@@ -59,7 +61,7 @@ Derivados del contrato v2:
 ## Supuestos y dependencias del backend
 
 ### Supuestos
-- **Regla de la sede de una venta:** la sede de una venta es la del empleado, y la venta es válida si esa sede tiene stock del producto. La define el equipo; el backend no la impone.
+- **Regla de la sede de una venta:** la sede de una venta es la del empleado, y la venta es válida si esa sede tiene stock del producto. La define el equipo; el backend no la impone. Al registrar, la sede además debe tener al menos una unidad. El front la verifica por su cuenta: detecta y señala las ventas que no la cumplen (que siguen contando en los indicadores), para borrarlas y registrarlas de nuevo correctamente.
 - Cada línea de `venta` cuenta como una unidad vendida, porque `venta` no tiene cantidad.
 - Los indicadores de ventas se calculan sobre `venta`, no sobre `ventas_por_empleado`.
 - `productos.id_sede` es la sede de registro del producto y no interviene en la regla de la sede.
