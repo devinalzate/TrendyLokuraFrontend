@@ -5,11 +5,10 @@ import { Datos } from '../../core/api/datos';
 import { Sede } from '../../core/api/modelos';
 import { SedesApi } from '../../core/api/recursos';
 import { Alertas } from '../../core/errores/alertas';
-import { siguienteId } from '../../core/calculos/ventas';
 import { ErrorCampo } from '../../shared/error-campo';
-import { entero, idLibre, maximoCaracteres, obligatorio, unico } from '../../shared/validadores';
+import { maximoCaracteres, obligatorio, unico } from '../../shared/validadores';
 
-/** Registrar (id y nombre, sin administrador) o editar (nombre y administrador) una sede. */
+/** Registrar (solo nombre; el id lo genera el backend) o editar (nombre y administrador) una sede. */
 @Component({
   selector: 'app-sede-form',
   imports: [ReactiveFormsModule, ErrorCampo],
@@ -25,11 +24,6 @@ export class SedeForm {
   protected readonly guardando = signal(false);
 
   protected readonly form = new FormGroup({
-    id_sede: new FormControl<number | null>(null, [
-      obligatorio,
-      entero,
-      idLibre(() => this.datos.sedes().map((s) => s.id_sede), 'Ya existe una sede con este id.'),
-    ]),
     nombre: new FormControl('', {
       nonNullable: true,
       validators: [
@@ -67,11 +61,9 @@ export class SedeForm {
   iniciar(sede: Sede | null): void {
     this.sede.set(sede);
     if (sede) {
-      this.form.controls.id_sede.disable();
-      this.form.patchValue({ id_sede: sede.id_sede, nombre: sede.nombre, id_admin: sede.id_admin });
+      this.form.patchValue({ nombre: sede.nombre, id_admin: sede.id_admin });
     } else {
       this.form.controls.id_admin.disable();
-      this.form.patchValue({ id_sede: siguienteId(this.datos.sedes().map((s) => s.id_sede)) });
     }
   }
 
@@ -88,7 +80,7 @@ export class SedeForm {
         this.alertas.exito('Sede actualizada.');
       } else {
         // Se registra sin administrador (orden de registro del contrato).
-        await this.api.crear({ id_sede: Number(v.id_sede), nombre, id_admin: null });
+        await this.api.crear({ nombre, id_admin: null });
         this.alertas.exito('Sede registrada.');
       }
       await this.datos.recargar('sedes');
