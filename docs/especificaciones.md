@@ -56,7 +56,7 @@ Derivados del contrato v2:
 - **Transacciones:** cada petición es una transacción independiente; las operaciones de varias peticiones deben informar fallos parciales.
 - **Orden de registro:** sede (sin administrador) → empleado → asignar administrador → proveedor → categoría → producto → stock → venta → acumulado → comisión.
 - **Historial:** ante un 409 por dependencias, no borrar registros relacionados para forzar la eliminación.
-- **Estilo visual:** la paleta y el estilo los define una compañera del equipo.
+- **Estilo visual:** paleta aprobada en [`spec.md`](spec.md), sección 3. Los cambios los aprueba la compañera encargada del estilo.
 
 ## Supuestos y dependencias del backend
 

@@ -36,7 +36,10 @@ src/app/
 ## Estilos (Bootstrap)
 
 - Bootstrap se instala por npm y se importa en `styles.css`. Se usan sus clases y sus componentes por medio de ng-bootstrap.
-- Lo visual (colores, tipografía, cambios a las variables de Bootstrap) lo define la compañera encargada del estilo. Esta sección solo deja preparado dónde irá.
+- La paleta y su distribución por vista están en `spec.md`, sección 3. Las variables de color (`--tl-*`) y los ajustes a las variables de Bootstrap van en `styles.css`.
+- No se escriben colores sueltos (`#8C3565`) en los componentes: se usan las variables `--tl-*` o las clases de Bootstrap.
+- Los estados (error, éxito, aviso, eliminar) usan los colores propios de Bootstrap, no la paleta.
+- Cualquier cambio de color o tipografía lo aprueba la compañera encargada del estilo.
 
 ## Pruebas (Vitest)
 

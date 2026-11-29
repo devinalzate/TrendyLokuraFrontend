@@ -74,7 +74,7 @@ Cuadrícula de **2×2** con cuatro tarjetas:
   - Botón **Registrar empleado**.
   - Botón **Registrar venta** (ver 2.5).
 - **Contenido:** lista **paginada de a 20**; cada fila tiene tres columnas:
-  1. "Foto": una letra estilizada con la inicial del nombre (estilo a cargo de la compañera).
+  1. "Foto": una letra estilizada con la inicial del nombre (círculo arena con letra vino, ver 3.3).
   2. Nombre del empleado.
   3. **Ver detalles**.
 - **Pop-up de detalles:**
@@ -175,7 +175,107 @@ El menú no tiene una sección de Ventas. Como toda venta la realiza un empleado
 - **Editar** (cambiar la línea de venta) y **Eliminar**. Eliminar la comisión no borra la venta ni el acumulado.
 
 ## 3. Paleta de colores y estilo visual
-> A cargo de una compañera del equipo.
+
+> **Estado (2026-11-29):** aprobada por la compañera encargada del estilo.
+
+Paleta de rosas y nudes con acento vino. Los tonos oscuros (vino y ciruela) llevan el texto y las acciones; los claros (rosa, durazno y arena) se usan como fondos y superficies.
+
+### 3.1 Tonos y roles
+
+| Tono | Nombre | Rol | Uso |
+|---|---|---|---|
+| `#592231` | **Vino** | Principal oscuro | Menú lateral, títulos, texto destacado, encabezados de pop-ups |
+| `#8C3565` | **Ciruela** | Acción (primario de Bootstrap) | Botones principales, enlaces, "Ver detalles", página activa del paginador, foco de los campos |
+| `#A67C87` | **Malva** | Secundario y bordes | Botones secundarios con borde (Cancelar, Editar), bordes de tarjetas y campos, separadores, texto de ayuda grande |
+| `#F2BDE4` | **Rosa** | Resaltado | Sedes resaltadas al llegar desde Inicio, elemento seleccionado, opción del menú al pasar el mouse, insignia "Administrador" |
+| `#F2D0BD` | **Durazno** | Superficie cálida | Fondo de las tarjetas de Inicio, encabezado de tablas y listas, barra de filtros |
+| `#D9B9A7` | **Arena** | Superficie neutra | Insignias informativas ("Sin unidades"), divisores, fondo de la inicial de los empleados |
+| `#FBF5F1` | **Crema** | Fondo general | Fondo de la aplicación (complemento de la paleta, en lugar del blanco puro) |
+
+### 3.2 Contraste y reglas de uso
+
+| Combinación | Contraste | Uso en texto |
+|---|---|---|
+| Vino sobre blanco, crema, rosa, durazno o arena | 6,7 a 12,4 | Sí, en cualquier fondo claro |
+| Ciruela sobre blanco, crema, rosa o durazno | 4,7 a 7,5 | Sí |
+| Ciruela sobre arena | 4,07 | Solo texto grande o en negrita |
+| Blanco sobre ciruela (botones) | 7,47 | Sí |
+| Malva sobre blanco o crema | 3,3 a 3,6 | Solo texto grande, bordes e íconos |
+| Malva sobre rosa, durazno o arena | ~2 | No |
+
+- El texto normal va siempre en vino o en ciruela.
+- El malva no se usa para texto pequeño.
+- Los botones ciruela llevan texto blanco.
+
+### 3.3 Distribución por vista
+
+**Estructura general**
+- Menú lateral con fondo vino y texto durazno. Opción activa: fondo ciruela y texto blanco. Al pasar el mouse: fondo rosa y texto vino.
+- Ícono de tres líneas en vino sobre el fondo crema.
+- Títulos de sección en vino.
+
+**Inicio**
+- Las cuatro tarjetas con fondo durazno y borde superior grueso en ciruela.
+- Indicador (número o nombre) grande en vino; etiqueta en ciruela.
+- "Ver detalles" como enlace ciruela.
+
+**Sedes**
+- Tarjetas blancas con borde malva. La tarjeta ampliada al hacer clic toma borde ciruela y una sombra suave.
+- Las 3 sedes con menos ventas (al llegar desde Inicio): fondo rosa y etiqueta "Menos ventas" en vino.
+- Botón "Registrar sede" en ciruela.
+
+**Empleados**
+- Inicial estilizada: círculo arena con la letra en vino.
+- Barra de búsqueda y filtros con fondo durazno.
+- Filas alternadas blanco y crema; la fila bajo el mouse, en rosa.
+- Insignia "Administrador": fondo rosa y texto vino.
+
+**Productos**
+- Tarjetas como las de Sedes.
+- Filtro por categoría con *chips* de borde malva; el activo, ciruela con texto blanco.
+- En el detalle, cada sede con stock tiene borde malva; con cantidad 0 lleva la insignia arena "Sin unidades" con texto vino.
+- "Crear producto" en ciruela; "Categorías" y "Proveedores" como botones con borde malva.
+
+**Pop-ups (modales)**
+- Encabezado con fondo vino y título blanco; cuerpo blanco.
+- Botón principal ciruela; Cancelar con borde malva.
+
+**Paginador**
+- Página activa en ciruela con texto blanco; las demás con número ciruela y borde malva.
+
+### 3.4 Colores fuera de la paleta (a propósito)
+
+El vino y la ciruela se parecen al rojo, así que los estados usan los colores de Bootstrap para distinguirse de los botones normales:
+
+- **Errores:** alerta propia con fondo rojo claro (`danger`), como se definió en la sección 8.
+- **Eliminar y confirmaciones de borrado:** rojo `danger`.
+- **Éxito:** verde `success`.
+- **Ventas que no cumplen la regla de la sede:** amarillo `warning`.
+
+### 3.5 Aplicación en Bootstrap
+
+Las variables van en `styles.css` (ver `practicas.md`):
+
+```css
+:root {
+  --tl-vino:    #592231;
+  --tl-ciruela: #8C3565;
+  --tl-malva:   #A67C87;
+  --tl-rosa:    #F2BDE4;
+  --tl-durazno: #F2D0BD;
+  --tl-arena:   #D9B9A7;
+  --tl-fondo:   #FBF5F1;
+
+  --bs-primary:      var(--tl-ciruela);
+  --bs-secondary:    var(--tl-malva);
+  --bs-body-bg:      var(--tl-fondo);
+  --bs-body-color:   var(--tl-vino);
+  --bs-link-color:   var(--tl-ciruela);
+  --bs-border-color: var(--tl-malva);
+}
+```
+
+> En Bootstrap 5.3 los botones (`.btn-primary`) no toman `--bs-primary` por sí solos; al implementar se ajustan sus variables (`--bs-btn-bg`, `--bs-btn-border-color`, etc.) o se compila Bootstrap con Sass cambiando `$primary`.
 
 ## 4. Navegación y rutas
 

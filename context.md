@@ -58,11 +58,12 @@ Detalle completo en `docs/spec.md`. Resumen:
 - **Productos:** tarjetas con filtro por categoría; arriba a la derecha "Categorías", "Proveedores" (cada uno con su pop-up de gestión) y "Crear producto". El detalle muestra las sedes con stock, incluidas las de cantidad 0; cada sede abre un pop-up con stock y punto de recompra, ventas en esa sede y empleado que más lo vende. El stock se ingresa al crear el producto o desde el detalle.
 - **Regla de la sede de una venta (definida por el equipo, el contrato no la impone):** la sede de una venta es la del empleado, y la venta es válida si esa sede tiene stock del producto; al registrarla debe haber al menos una unidad (con 0 se bloquea). `productos.id_sede` queda como "sede de registro", informativa.
 - **Revisión del 2026-11-29 (aprobado):** ventas, comisiones y acumulados se gestionan desde Empleados; quitar un producto de una sede solo si no tiene ventas en ella; rutas con parámetros; búsqueda de empleados por nombre o cédula. Empates por orden de id (gana el menor). Sin ventas, todas las tarjetas de Inicio muestran 0. Las ventas que no cumplen la regla de la sede se borran y se registran de nuevo. Empleados y Productos se paginan. Categoría y proveedor de un producto son independientes. Los errores se muestran como alertas propias arriba (tarjeta con fondo rojo claro), con el texto que envía el backend, no con `alert` del navegador. Sedes ordenadas por nombre; páginas de 20 en Sedes, Empleados y Productos. Las tarjetas de productos muestran todos los datos salvo ids (nombres de categoría, proveedor y sede de registro). El front detecta y señala las ventas que no cumplen la regla de la sede. Al registrar una línea de venta se descuenta una unidad del stock de la sede del empleado. Al borrar una línea se devuelve la unidad. Las ventas inválidas se señalan pero cuentan en los indicadores. Punto de recompra: se quitaron el valor general y el aviso; el campo `pto_recompra` sigue en los formularios de stock (el contrato lo exige). Sin reporte de empleados por ahora.
+- **Paleta de colores (aprobada el 2026-11-29):** vino `#592231` (menú, títulos, texto), ciruela `#8C3565` (acciones, primario de Bootstrap), malva `#A67C87` (secundario y bordes, no para texto pequeño), rosa `#F2BDE4` (resaltados), durazno `#F2D0BD` (superficies cálidas), arena `#D9B9A7` (insignias y divisores) y fondo crema `#FBF5F1`. Errores, Eliminar, éxito y avisos usan los colores de Bootstrap (`danger`, `success`, `warning`). Detalle por vista en `docs/spec.md`, sección 3.
 - **Fuera de alcance:** idioma, celular, navegadores y despliegue no se implementan. Se quitaron del fuera de alcance "descuento automático de stock" (sí se hace) y "cambios al backend".
 
 ## Estado
 - El proyecto Angular **todavía no está inicializado**.
-- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29); quedan dudas menores en la sección 9 de `spec.md`. `docs/stack.md` y `docs/practicas.md` completos (2026-11-29).
+- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29); quedan dudas menores en la sección 9 de `spec.md`. `docs/stack.md` y `docs/practicas.md` completos (2026-11-29). Paleta de colores definida en `docs/spec.md`, sección 3 (2026-11-29).
 - Configuración con `environment.ts` de Angular, no `.env` (se borró `.env.example`).
 
 ## Estado del repositorio (2026-11-29)
@@ -70,9 +71,6 @@ Detalle completo en `docs/spec.md`. Resumen:
 - Los nombres de los integrantes no se publican en el repo.
 
 ## Pendientes para la próxima sesión
-
-### Documentación restante
-- La sección "Paleta de colores y estilo visual" de `docs/spec.md` queda reservada para la compañera.
 
 ### Decisiones abiertas
 - **CORS o proxy:** se decide al analizar el backend.
