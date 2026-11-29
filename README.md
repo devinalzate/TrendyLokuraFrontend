@@ -4,7 +4,7 @@ Interfaz web de **Trendy Lokura**, una cadena de tiendas de cosméticos con sede
 
 La aplicación consume la API REST del backend: https://github.com/devinalzate/TrendyLokuraBackend
 
-> **Estado:** el proyecto Angular todavía no está inicializado. La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
+> **Estado:** proyecto Angular inicializado (aún sin pantallas). La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
 
 ## Stack tecnológico
 
@@ -19,29 +19,44 @@ Detalle y versiones en [`docs/stack.md`](docs/stack.md).
 
 ## Requisitos
 
-- Node.js 24 LTS (Angular 22 exige `^22.22.3`, `^24.15.0` o `>=26`).
-- npm 11.
-- Angular CLI 22.3.0.
+- **Node.js 24 LTS** (Angular 22 exige `^22.22.3`, `^24.15.0` o `>=26`). El archivo `.nvmrc` indica la versión y `.npmrc` tiene `engine-strict=true`, así que `npm install` falla con un Node que no sirve.
+  - En Windows: `winget install OpenJS.NodeJS.24`.
+- **npm 11** (viene con Node 24).
+- Angular CLI global: **opcional**. Los comandos de abajo usan el CLI del proyecto. Si lo quieres global: `npm install -g @angular/cli@22.3.0`.
 
 ## Probar en local
 
-*Pendiente:* comandos de instalación, ejecución y pruebas.
+```bash
+git clone https://github.com/devinalzate/TrendyLokuraFrontend.git
+cd TrendyLokuraFrontend
+npm install      # instala exactamente lo de package-lock.json
+npm start        # servidor de desarrollo en http://localhost:4200
+```
 
-1. Clonar el repositorio.
-2. Instalar dependencias.
-3. Revisar la URL de la API en los archivos de entorno (ver la sección siguiente).
-4. Levantar el backend (ver su README).
-5. Iniciar el servidor de desarrollo.
+Antes de usar la app, levantar el backend (ver su README) y revisar `apiUrl` en `src/environments/` si el backend no está en el puerto por defecto.
+
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Servidor de desarrollo (`ng serve`), con recarga automática. |
+| `npm test` | Pruebas unitarias con Vitest (`ng test`). Para una sola pasada: `npm test -- --watch=false`. |
+| `npm run build` | Build de producción en `dist/trendy-lokura-frontend/`. |
+
+> `npm install` muestra avisos de `install-scripts` (esbuild, lmdb, msgpackr-extract, @parcel/watcher). npm 11 no ejecuta esos scripts sin aprobación; no hace falta aprobarlos: el build y las pruebas funcionan igual.
 
 ## Configuración de entorno (`environment.ts`)
 
-No se usa `.env`: la configuración va en los archivos de entorno nativos de Angular, dentro de `src/environments/`. Angular cambia uno por otro según la configuración de build.
+No se usa `.env`: la configuración va en los archivos de entorno nativos de Angular, dentro de `src/environments/`. Ninguno tiene secretos, así que ambos se suben al repositorio.
+
+| Archivo | Se usa en |
+|---|---|
+| `environment.development.ts` | `npm start` (configuración `development`) |
+| `environment.ts` | `npm run build` (configuración `production`) |
+
+Angular reemplaza uno por otro según la configuración (`fileReplacements` en `angular.json`). En el código siempre se importa `environment.ts`.
 
 | Valor | Descripción | Valor por defecto |
 |---|---|---|
 | `apiUrl` | URL base de la API del backend | `http://localhost:8080/api` |
-
-*Pendiente:* los archivos exactos y su contenido, al inicializar el proyecto.
 
 ### Conexión con el backend (CORS)
 
@@ -54,7 +69,11 @@ El backend corre en otro origen (`http://localhost:8080`), así que el navegador
 
 ## Build
 
-*Pendiente.*
+```bash
+npm run build
+```
+
+El resultado queda en `dist/trendy-lokura-frontend/` (no se sube al repositorio).
 
 ## Despliegue
 
@@ -67,6 +86,16 @@ TrendyLokuraFrontend/
 ├── README.md              Este archivo
 ├── context.md             Contexto del proyecto (modelo, contrato, decisiones)
 ├── CLAUDE.md              Instrucciones para asistentes de IA
+├── package.json           Dependencias y scripts (npm start, test, build)
+├── angular.json           Configuración del CLI (build, serve, test, entornos)
+├── .nvmrc / .npmrc        Versión de Node y engine-strict
+├── public/                Archivos estáticos (favicon)
+├── src/
+│   ├── main.ts            Arranque de la aplicación
+│   ├── index.html
+│   ├── styles.css         Estilos globales (Bootstrap se carga desde angular.json)
+│   ├── environments/      environment.ts y environment.development.ts
+│   └── app/               Componente raíz, rutas y configuración
 └── docs/                  Documentación
     ├── objetivo.md        Objetivo principal del proyecto
     ├── especificaciones.md  Requisitos y restricciones
@@ -77,7 +106,7 @@ TrendyLokuraFrontend/
         └── contrato-endpoints-v2.md  Contrato de la API (fuente de verdad del backend)
 ```
 
-*Pendiente:* la estructura del código fuente (`src/`), cuando se inicialice el proyecto.
+Dentro de `src/app/` el código se organiza en `core/`, `shared/` y `features/` (ver [`docs/practicas.md`](docs/practicas.md)); esas carpetas se crean a medida que se desarrollan las pantallas.
 
 ### Dónde buscar cada cosa
 

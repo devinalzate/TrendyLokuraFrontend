@@ -62,8 +62,8 @@ Detalle completo en `docs/spec.md`. Resumen:
 - **Fuera de alcance:** idioma, celular, navegadores y despliegue no se implementan. Se quitaron del fuera de alcance "descuento automático de stock" (sí se hace) y "cambios al backend".
 
 ## Estado
-- El proyecto Angular **todavía no está inicializado**.
-- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29); quedan dudas menores en la sección 9 de `spec.md`. `docs/stack.md` y `docs/practicas.md` completos (2026-11-29). Paleta de colores definida en `docs/spec.md`, sección 3 (2026-11-29).
+- Proyecto Angular **inicializado** (2026-11-29) con Angular 22.3.0, zoneless, rutas, CSS, Vitest y ng-bootstrap 21 (Bootstrap 5.3.9 cargado en `angular.json`). Entornos en `src/environments/` con `apiUrl`. `npm start`, `npm test` y `npm run build` funcionan. Paleta aplicada en `src/styles.css` (variables `--tl-*`, variables de Bootstrap con sus versiones `-rgb`, botones, paginador y foco de campos). Todavía con la página de bienvenida del CLI, sin pantallas.
+- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29). `docs/stack.md` y `docs/practicas.md` completos (2026-11-29). Paleta de colores definida en `docs/spec.md`, sección 3 (2026-11-29).
 - Configuración con `environment.ts` de Angular, no `.env` (se borró `.env.example`).
 
 ## Estado del repositorio (2026-11-29)
@@ -76,5 +76,5 @@ Detalle completo en `docs/spec.md`. Resumen:
 - **CORS o proxy:** se decide al analizar el backend.
 - **Preguntas para el backend (se resuelven al analizarlo):** si `descuento` es un porcentaje; si pueden imponer en la base la regla de la sede de una venta (por ejemplo, con un trigger); si agregarán endpoints de reportes (recomendables, no obligatorios).
 
-### Después de la documentación
-- Inicializar el proyecto Angular dentro de este repo y completar en el README los comandos de instalación, ejecución, pruebas y build, y la estructura de `src/`.
+### Siguiente
+- Crear la estructura `core/`, `shared/` y `features/`, reemplazar la página de bienvenida por el layout (menú lateral) y empezar las pantallas.

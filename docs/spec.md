@@ -254,28 +254,50 @@ El vino y la ciruela se parecen al rojo, así que los estados usan los colores d
 
 ### 3.5 Aplicación en Bootstrap
 
-Las variables van en `styles.css` (ver `practicas.md`):
+Implementado en `src/styles.css`, que se carga después de Bootstrap (ver `practicas.md`).
+
+**Variables de la paleta**
 
 ```css
 :root {
-  --tl-vino:    #592231;
-  --tl-ciruela: #8C3565;
-  --tl-malva:   #A67C87;
+  --tl-vino:    #592231;  --tl-vino-rgb:    89, 34, 49;
+  --tl-ciruela: #8C3565;  --tl-ciruela-rgb: 140, 53, 101;
+  --tl-malva:   #A67C87;  --tl-malva-rgb:   166, 124, 135;
   --tl-rosa:    #F2BDE4;
   --tl-durazno: #F2D0BD;
   --tl-arena:   #D9B9A7;
-  --tl-fondo:   #FBF5F1;
-
-  --bs-primary:      var(--tl-ciruela);
-  --bs-secondary:    var(--tl-malva);
-  --bs-body-bg:      var(--tl-fondo);
-  --bs-body-color:   var(--tl-vino);
-  --bs-link-color:   var(--tl-ciruela);
-  --bs-border-color: var(--tl-malva);
+  --tl-fondo:   #FBF5F1;  --tl-fondo-rgb:   251, 245, 241;
 }
 ```
 
-> En Bootstrap 5.3 los botones (`.btn-primary`) no toman `--bs-primary` por sí solos; al implementar se ajustan sus variables (`--bs-btn-bg`, `--bs-btn-border-color`, etc.) o se compila Bootstrap con Sass cambiando `$primary`.
+**Variables globales de Bootstrap**
+
+Bootstrap 5.3 arma la mayoría de sus colores con `rgba(var(--bs-...-rgb), opacidad)`. Por eso cada color se define **dos veces**: el valor normal y su versión `-rgb`. Si solo se cambia el valor normal, enlaces y clases como `.text-primary` o `.bg-primary` siguen en azul.
+
+| Variable | Valor |
+|---|---|
+| `--bs-primary` / `--bs-primary-rgb` | Ciruela |
+| `--bs-secondary` / `--bs-secondary-rgb` | Malva |
+| `--bs-body-bg` / `--bs-body-bg-rgb` | Crema |
+| `--bs-body-color` / `--bs-body-color-rgb` | Vino |
+| `--bs-link-color` / `--bs-link-color-rgb` | Ciruela |
+| `--bs-link-hover-color` / `--bs-link-hover-color-rgb` | Vino |
+| `--bs-border-color` | Malva |
+| `--bs-focus-ring-color` | Ciruela al 25 % |
+
+**Componentes que no toman las variables globales**
+
+En Bootstrap 5.3 estos componentes traen sus colores fijos, así que se ajustan por separado:
+
+| Componente | Normal | Al pasar el mouse o activo |
+|---|---|---|
+| `.btn-primary` | Fondo ciruela, texto blanco | Fondo vino, texto blanco |
+| `.btn-outline-secondary` (Cancelar, Editar) | Borde malva, texto vino | Fondo rosa, texto vino |
+| `.pagination` | Número ciruela, borde malva | Página activa: fondo ciruela, texto blanco |
+| Campos (`.form-control`, `.form-select`, `.form-check-input`) | — | Foco: borde ciruela y sombra ciruela al 25 %; casilla marcada en ciruela |
+
+- El texto de `.btn-outline-secondary` va en vino, no en malva, porque el malva no se usa para texto pequeño (3.2).
+- Los colores al pasar el mouse siguen el patrón del menú: el ciruela se oscurece a vino y lo claro pasa a rosa.
 
 ## 4. Navegación y rutas
 

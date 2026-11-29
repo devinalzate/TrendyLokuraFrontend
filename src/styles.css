@@ -1,0 +1,107 @@
+/*
+ * Estilos globales de Trendy Lokura.
+ * Paleta y reglas de uso: docs/spec.md, sección 3.
+ * Bootstrap se carga antes que este archivo (angular.json → styles), así que
+ * estos ajustes lo sobrescriben.
+ * En los componentes no se escriben colores sueltos: se usan las variables
+ * --tl-* o las clases de Bootstrap.
+ */
+
+/* 1. Paleta */
+:root {
+  --tl-vino: #592231;
+  --tl-ciruela: #8c3565;
+  --tl-malva: #a67c87;
+  --tl-rosa: #f2bde4;
+  --tl-durazno: #f2d0bd;
+  --tl-arena: #d9b9a7;
+  --tl-fondo: #fbf5f1;
+
+  /* Versiones RGB: Bootstrap 5.3 arma muchos colores con rgba(var(--x-rgb), opacidad). */
+  --tl-vino-rgb: 89, 34, 49;
+  --tl-ciruela-rgb: 140, 53, 101;
+  --tl-malva-rgb: 166, 124, 135;
+  --tl-fondo-rgb: 251, 245, 241;
+}
+
+/* 2. Variables globales de Bootstrap */
+:root,
+[data-bs-theme='light'] {
+  --bs-primary: var(--tl-ciruela);
+  --bs-primary-rgb: var(--tl-ciruela-rgb);
+  --bs-secondary: var(--tl-malva);
+  --bs-secondary-rgb: var(--tl-malva-rgb);
+
+  --bs-body-bg: var(--tl-fondo);
+  --bs-body-bg-rgb: var(--tl-fondo-rgb);
+  --bs-body-color: var(--tl-vino);
+  --bs-body-color-rgb: var(--tl-vino-rgb);
+
+  /* Los enlaces usan la versión -rgb; sin ella seguirían azules. */
+  --bs-link-color: var(--tl-ciruela);
+  --bs-link-color-rgb: var(--tl-ciruela-rgb);
+  --bs-link-hover-color: var(--tl-vino);
+  --bs-link-hover-color-rgb: var(--tl-vino-rgb);
+
+  --bs-border-color: var(--tl-malva);
+  --bs-focus-ring-color: rgba(var(--tl-ciruela-rgb), 0.25);
+}
+
+/* 3. Botones: Bootstrap 5.3 no los deriva de --bs-primary, se ajustan sus variables. */
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--tl-ciruela);
+  --bs-btn-border-color: var(--tl-ciruela);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--tl-vino);
+  --bs-btn-hover-border-color: var(--tl-vino);
+  --bs-btn-focus-shadow-rgb: var(--tl-ciruela-rgb);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--tl-vino);
+  --bs-btn-active-border-color: var(--tl-vino);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--tl-ciruela);
+  --bs-btn-disabled-border-color: var(--tl-ciruela);
+}
+
+/* Botones secundarios con borde (Cancelar, Editar): borde malva y texto vino,
+   porque el malva no se usa para texto pequeño. */
+.btn-outline-secondary {
+  --bs-btn-color: var(--tl-vino);
+  --bs-btn-border-color: var(--tl-malva);
+  --bs-btn-hover-color: var(--tl-vino);
+  --bs-btn-hover-bg: var(--tl-rosa);
+  --bs-btn-hover-border-color: var(--tl-malva);
+  --bs-btn-focus-shadow-rgb: var(--tl-malva-rgb);
+  --bs-btn-active-color: var(--tl-vino);
+  --bs-btn-active-bg: var(--tl-rosa);
+  --bs-btn-active-border-color: var(--tl-malva);
+  --bs-btn-disabled-color: var(--tl-malva);
+  --bs-btn-disabled-border-color: var(--tl-malva);
+}
+
+/* 4. Paginador: página activa ciruela; las demás con número ciruela y borde malva. */
+.pagination {
+  --bs-pagination-color: var(--tl-ciruela);
+  --bs-pagination-border-color: var(--tl-malva);
+  --bs-pagination-hover-color: var(--tl-vino);
+  --bs-pagination-hover-border-color: var(--tl-malva);
+  --bs-pagination-focus-color: var(--tl-vino);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(var(--tl-ciruela-rgb), 0.25);
+  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-bg: var(--tl-ciruela);
+  --bs-pagination-active-border-color: var(--tl-ciruela);
+}
+
+/* 5. Foco de los campos: Bootstrap 5.3 trae estos colores fijos (azul). */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--tl-ciruela);
+  box-shadow: 0 0 0 0.25rem rgba(var(--tl-ciruela-rgb), 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--tl-ciruela);
+  border-color: var(--tl-ciruela);
+}
