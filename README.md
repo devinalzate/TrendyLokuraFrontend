@@ -4,7 +4,7 @@ Interfaz web de **Trendy Lokura**, una cadena de tiendas de cosméticos con sede
 
 La aplicación consume la API REST del backend: https://github.com/devinalzate/TrendyLokuraBackend
 
-> **Estado:** el proyecto Angular todavía no está inicializado. Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
+> **Estado:** el proyecto Angular todavía no está inicializado. La spec de pantallas, el objetivo y las especificaciones están en borrador para revisión (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
 
 ## Stack tecnológico
 
