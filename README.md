@@ -10,15 +10,18 @@ La aplicación consume la API REST del backend: https://github.com/devinalzate/T
 
 | Tecnología | Uso |
 |---|---|
-| Angular | Framework del frontend |
-| Bootstrap | Estilos y componentes visuales |
-| Vite | Build, servidor de desarrollo y pruebas |
+| Angular 22.3 | Framework del frontend |
+| Bootstrap 5.3 y ng-bootstrap 21 | Estilos y componentes visuales |
+| Vite (incluido en Angular) | Build y servidor de desarrollo |
+| Vitest | Pruebas |
 
 Detalle y versiones en [`docs/stack.md`](docs/stack.md).
 
 ## Requisitos
 
-*Pendiente:* versiones de Node.js, npm y Angular CLI.
+- Node.js 24 LTS (Angular 22 exige `^22.22.3`, `^24.15.0` o `>=26`).
+- npm 11.
+- Angular CLI 22.3.0.
 
 ## Probar en local
 

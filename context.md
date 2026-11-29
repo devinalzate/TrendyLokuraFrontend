@@ -14,7 +14,8 @@ Proyecto de semestre de Bases de Datos: una cadena de tiendas de cosméticos ("T
 
 ## Decisiones tomadas
 - **No inventar convenciones ni reglas:** todo debe salir de lo descrito en los entregables y en el contrato v2.
-- **Stack:** Angular, Bootstrap para estilos y, de ser posible, Vite como entorno de build y test. Ver `docs/stack.md`.
+- **Stack:** Node 24 LTS, Angular 22.3.0 (Vite incluido en el builder), Vitest 5, Bootstrap 5.3.9 y ng-bootstrap 21.0.0. Ver `docs/stack.md`.
+- **Prácticas:** standalone y signals, modelos en snake_case como el contrato, `core/api`, `core/errores` (interceptor de alertas), `core/calculos` (funciones puras), `shared/` y `features/`; ramas por tarea y PR a `main`. Ver `docs/practicas.md`.
 - La documentación se completa **progresivamente, conversando**. Los documentos de `docs/` empiezan vacíos y no se llenan por cuenta propia.
 
 ## Modelo (9 tablas)
@@ -61,7 +62,7 @@ Detalle completo en `docs/spec.md`. Resumen:
 
 ## Estado
 - El proyecto Angular **todavía no está inicializado**.
-- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29); quedan dudas menores en la sección 9 de `spec.md`. `docs/stack.md` y `docs/practicas.md` siguen casi vacíos.
+- `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29); quedan dudas menores en la sección 9 de `spec.md`. `docs/stack.md` y `docs/practicas.md` completos (2026-11-29).
 - Configuración con `environment.ts` de Angular, no `.env` (se borró `.env.example`).
 
 ## Estado del repositorio (2026-11-29)
@@ -70,10 +71,8 @@ Detalle completo en `docs/spec.md`. Resumen:
 
 ## Pendientes para la próxima sesión
 
-### Documentación restante (se completa conversando, no por cuenta propia)
-1. **`docs/practicas.md`:** convenciones de código, carpetas, consumo de la API, Bootstrap, pruebas y git.
-2. **`docs/stack.md`:** versiones exactas y cómo encaja Vite con Angular (el CLI usa Vite en el servidor de desarrollo; Vitest para pruebas). Nota: en el equipo de una integrante se instaló Angular CLI 22.3.0 de forma global (Node 24.18.1, npm 11.16.0); la versión del proyecto aún no está fijada.
-3. La sección "Paleta de colores y estilo visual" de `docs/spec.md` queda reservada para la compañera.
+### Documentación restante
+- La sección "Paleta de colores y estilo visual" de `docs/spec.md` queda reservada para la compañera.
 
 ### Decisiones abiertas
 - **CORS o proxy:** se decide al analizar el backend.
