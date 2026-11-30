@@ -23,14 +23,14 @@ main ──●── feature/nucleo ──► PR 1 ──●──────�
                                       └── feature/productos ──► PR 5 ─┘
 ```
 
-| # | Rama | Sale de | Depende de | Se puede hacer en paralelo con |
-|---|------|---------|------------|--------------------------------|
-| 1 | `feature/nucleo` | `main` | nada | nada (va primero) |
-| 2 | `feature/inicio` | `main` con PR 1 | PR 1 | 3, 4, 5 |
-| 3 | `feature/sedes` | `main` con PR 1 | PR 1 | 2, 4, 5 |
-| 4 | `feature/empleados` | `main` con PR 1 | PR 1 | 2, 3, 5 |
-| 5 | `feature/productos` | `main` con PR 1 | PR 1 | 2, 3, 4 |
-| 6 | `docs/cierre` | `main` con PR 2 a 5 | PR 2 a 5 | nada (va al final) |
+| # | Rama | Responsable | Sale de | Depende de | Se puede hacer en paralelo con |
+|---|------|-------------|---------|------------|--------------------------------|
+| 1 | `feature/nucleo` | Por asignar | `main` | nada | nada (va primero) |
+| 2 | `feature/inicio` | Por asignar | `main` con PR 1 | PR 1 | 3, 4, 5 |
+| 3 | `feature/sedes` | Por asignar | `main` con PR 1 | PR 1 | 2, 4, 5 |
+| 4 | `feature/empleados` | Compañera encargada del estilo | `main` con PR 1 | PR 1 | 2, 3, 5 |
+| 5 | `feature/productos` | Compañera encargada del estilo | `main` con PR 1 | PR 1 | 2, 3, 4 |
+| 6 | `docs/cierre` | Por asignar | `main` con PR 2 a 5 | PR 2 a 5 | nada (va al final) |
 
 Pasos de cada rama:
 
