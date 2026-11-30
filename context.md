@@ -63,7 +63,7 @@ Detalle completo en `docs/spec.md`. Resumen:
 - **Fuera de alcance:** idioma, celular, navegadores y despliegue no se implementan. Se quitaron del fuera de alcance "descuento automático de stock" (sí se hace) y "cambios al backend".
 
 ## Estado
-- Proyecto Angular **inicializado** (2026-11-29) con Angular 22.3.0, zoneless, rutas, CSS, Vitest y ng-bootstrap 21 (Bootstrap 5.3.9 cargado en `angular.json`). Entornos en `src/environments/` con `apiUrl`. `npm start`, `npm test` y `npm run build` funcionan. Paleta aplicada en `src/styles.css` (variables `--tl-*`, variables de Bootstrap con sus versiones `-rgb`, botones, paginador y foco de campos). Todavía con la página de bienvenida del CLI, sin pantallas.
+- Proyecto Angular **inicializado** (2026-11-29) con Angular 22.3.0, zoneless, rutas, CSS, Vitest y ng-bootstrap 21 (Bootstrap 5.3.9 cargado en `angular.json`). Entornos en `src/environments/` con `apiUrl`. `npm start`, `npm test` y `npm run build` funcionan. Paleta aplicada en `src/styles.css` (variables `--tl-*`, variables de Bootstrap con sus versiones `-rgb`, botones, paginador y foco de campos). Las cuatro pantallas están integradas en `main` (2026-11-29) y probadas contra el backend real (contrato v3, con Docker): Inicio, Sedes, Empleados (ventas, acumulado y comisión) y Productos (stock por sede, categorías, proveedores y los filtros "Sin ventas" y "Sobre el promedio de su categoría").
 - `docs/spec.md`, `docs/objetivo.md` y `docs/especificaciones.md` **revisados** con el equipo (2026-11-29). `docs/stack.md` y `docs/practicas.md` completos (2026-11-29). Paleta de colores definida en `docs/spec.md`, sección 3 (2026-11-29).
 - Configuración con `environment.ts` de Angular, no `.env` (se borró `.env.example`).
 
@@ -74,8 +74,11 @@ Detalle completo en `docs/spec.md`. Resumen:
 ## Pendientes para la próxima sesión
 
 ### Decisiones abiertas
-- **CORS o proxy:** se decide al analizar el backend.
-- **Preguntas para el backend (se resuelven al analizarlo):** si `descuento` es un porcentaje; si pueden imponer en la base la regla de la sede de una venta (por ejemplo, con un trigger); si agregarán endpoints de reportes (recomendables, no obligatorios).
+- **CORS:** resuelto con `CORS_ALLOWED_ORIGINS` del backend; falta que agreguen `http://localhost:4200` a su valor por defecto.
+- **Ventas inválidas:** ya no se pueden borrar (v3); falta decidir cómo se corrigen (spec, sección 9).
+- **Ventas de una sede:** confirmar si se cuentan por líneas (como hoy en el código) o por ventas (spec, sección 9).
+- **Pregunta para el backend:** si `descuento` es un porcentaje.
 
 ### Siguiente
-- Implementar el front por ramas según `docs/plan-ramas.md`: primero `feature/nucleo`, luego `feature/inicio`, `feature/sedes`, `feature/empleados` y `feature/productos` en paralelo, y al final `docs/cierre`. La implementación de referencia está en el commit `cf673bb` (revertido en `main` el 2026-11-29 para integrarla por ramas).
+- Plan por ramas completado (2026-11-29): `feature/nucleo`, `feature/inicio`, `feature/sedes`, `fix/nucleo-productos`, `feature/empleados`, `feature/productos` y `docs/cierre` integradas en `main`.
+- Resolver las decisiones abiertas de arriba.

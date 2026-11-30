@@ -103,6 +103,7 @@ Cuadrícula de **2×2** con cuatro tarjetas:
 
 - **Superior derecha:** botones **Categorías**, **Proveedores** y **Crear producto**.
 - **Contenido:** tarjetas de productos **paginadas de a 20**, con **filtro por categoría**.
+- **Consultas del backend** (contrato v3, sección 7.1), que se combinan con el filtro por categoría: **Todos**, **Sin ventas** (`GET /api/productos/sin-ventas`, subconsulta `NOT IN`) y **Precio sobre el promedio de su categoría** (`GET /api/productos/sobre-promedio-categoria`, subconsulta correlacionada). Se vuelven a pedir cuando cambian los productos o las ventas.
 - **Cada tarjeta** muestra todos los datos del producto que entrega el backend **excepto los ids**, y en lugar de los ids de las relaciones muestra sus nombres: nombre, precio, nombre de la categoría, nombre del proveedor y nombre de la sede de registro.
 - **Detalle del producto (al abrir una tarjeta):**
   - Sedes donde el producto tiene stock, **incluidas las que tienen cantidad 0**, que se informan como tales.
@@ -336,11 +337,11 @@ Numeración del contrato v2 (las rutas siguen iguales en el v3, salvo lo indicad
 | Inicio | 01 sedes, 06 empleados, 21 productos, 26 stock, 31 ventas | — |
 | Sedes | 01 sedes, 06 empleados, 26 stock, 31 ventas | 03 POST, 04 PUT, 05 DELETE sedes |
 | Empleados | 01 sedes, 06 empleados, 21 productos, 26 stock, 31 ventas, 36 ventas por empleado, 41 comisiones | 08 POST, 09 PUT, 10 DELETE empleados; 04 PUT sedes (cambio de sede de un administrador); 33 POST (varias líneas) y 34 PUT ventas, 38–40 ventas por empleado, 43–44 POST y PUT comisiones (sin DELETE en el v3) |
-| Productos | 01 sedes, 06 empleados, 11 proveedores, 16 categorías, 21 productos, 26–27 stock, 31 ventas | 23–25 productos, 28–30 stock, 13–15 proveedores, 18–20 categorías |
+| Productos | 01 sedes, 06 empleados, 11 proveedores, 16 categorías, 21 productos, 26–27 stock, 31 ventas; v3 7.1: `productos/sin-ventas` y `productos/sobre-promedio-categoria` | 23–25 productos, 28–30 stock, 13–15 proveedores, 18–20 categorías |
 
 ## 7. Reportes y cálculos en el front
 
-El backend no tiene endpoints de reportes ni paginación; el front pide las colecciones completas y calcula.
+El backend no pagina; el front pide las colecciones completas y calcula. Del v3 solo se usan las dos consultas de productos (sección 2.4); el resto de reportes no se usa (ver sección 9).
 
 | Cálculo | Cómo se obtiene |
 |---|---|
@@ -395,7 +396,8 @@ Casos específicos ya definidos:
 
 ### Para revisar en el equipo (contrato v3, 2026-11-29)
 1. **Ventas inválidas:** ya no se pueden borrar. ¿Cómo se corrigen? Propuesta: permitir editar el empleado de la línea (`PUT /api/ventas/{id_venta}/{id_producto}` lo acepta) solo hacia empleados de una sede con stock del producto. Mientras tanto, solo se señalan.
-2. **Endpoints nuevos del v3** (`/api/reportes/ventas-por-sede`, `/api/stock/bajo-recompra`, `/api/stock/traslado`, `/api/productos/sin-ventas`, `/api/productos/sobre-promedio-categoria`): ¿se usan en alguna pantalla? Por ahora no están en el alcance.
+2. **Endpoints nuevos del v3:** `/api/productos/sin-ventas` y `/api/productos/sobre-promedio-categoria` ya se usan como filtros en Productos (2.4). Quedan sin usar `/api/reportes/ventas-por-sede` (omite las sedes sin ventas y cuenta ventas, no líneas, así que no reemplaza el cálculo de Inicio), `/api/stock/bajo-recompra` (se había quitado el aviso de recompra) y `/api/stock/traslado` (sería una función nueva).
+3. **Ventas de una sede (sección 7):** el código las cuenta por líneas de `venta`, igual que las de un empleado; la tabla de la sección 7 dice "conteo de ventas". Falta confirmar cuál queda.
 
 ### Para el backend
 1. **CORS:** resuelto en el v3 con `CORS_ALLOWED_ORIGINS`. Falta agregar `http://localhost:4200` (origen de `ng serve`) a su valor por defecto; mientras tanto, cada uno lo pone en su `.env` del backend.
