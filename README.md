@@ -103,7 +103,8 @@ TrendyLokuraFrontend/
     ├── stack.md           Stack tecnológico y versiones
     ├── practicas.md       Prácticas y convenciones de código y de git
     └── backend/
-        └── contrato-endpoints-v2.md  Contrato de la API (fuente de verdad del backend)
+        ├── contrato-endpoints-v2.md  Contrato anterior (referencia histórica)
+        └── contrato-endpoints-v3.md  Contrato de la API (fuente de verdad del backend)
 ```
 
 Dentro de `src/app/` el código se organiza en `core/`, `shared/` y `features/` (ver [`docs/practicas.md`](docs/practicas.md)); esas carpetas se crean a medida que se desarrollan las pantallas.
@@ -114,6 +115,6 @@ Dentro de `src/app/` el código se organiza en `core/`, `shared/` y `features/` 
 |---|---|
 | Entender el proyecto y el modelo de datos | [`context.md`](context.md) |
 | Saber qué hace cada pantalla y qué endpoints usa | [`docs/spec.md`](docs/spec.md) |
-| Ver un endpoint, sus campos o sus errores | [`docs/backend/contrato-endpoints-v2.md`](docs/backend/contrato-endpoints-v2.md) |
+| Ver un endpoint, sus campos o sus errores | [`docs/backend/contrato-endpoints-v3.md`](docs/backend/contrato-endpoints-v3.md) |
 | Conocer las convenciones del equipo | [`docs/practicas.md`](docs/practicas.md) |
 | Ver la tecnología y sus versiones | [`docs/stack.md`](docs/stack.md) |

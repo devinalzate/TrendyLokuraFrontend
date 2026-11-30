@@ -30,7 +30,7 @@ src/app/
 - `HttpClient`, con la URL base tomada de `environment.apiUrl`.
 - Un **interceptor** recibe los errores `{status, error, constraint}` y los convierte en la alerta roja de arriba con el texto del backend. Si es un 500, muestra un mensaje genérico.
 - Después de cada escritura se vuelven a pedir las colecciones afectadas. No hay caché, porque los indicadores se calculan en el front y deben estar siempre al día.
-- Las operaciones de varias peticiones (venta con sus descuentos de stock, producto con su stock, cambio de sede de un administrador) se envían **en orden**. Al final se informa qué se guardó y qué falló.
+- Las operaciones de varias peticiones (producto con su stock, cambio de sede de un administrador) se envían **en orden**. Al final se informa qué se guardó y qué falló. Una venta con varias líneas es **una sola** petición: el backend la guarda completa o nada, y descuenta el stock él mismo.
 - **Formularios reactivos tipados**, con validadores que repiten las reglas del contrato (formatos, rangos, obligatorios).
 
 ## Estilos (Bootstrap)

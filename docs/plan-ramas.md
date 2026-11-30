@@ -1,6 +1,6 @@
 # Plan de implementación por ramas
 
-> **Estado (2026-11-29):** propuesta para revisar en el equipo.
+> **Estado (2026-11-29):** propuesta para revisar en el equipo. **Adaptado al contrato v3** (`backend/contrato-endpoints-v3.md`): ver la sección 6.
 > Complementa `practicas.md` (convenciones generales) y `spec.md` (qué hace cada pantalla).
 
 ## 1. Objetivo
@@ -11,7 +11,20 @@ Integrar el frontend a `main` en **6 ramas**, una detrás de otra o en paralelo,
 2. La primera rama (`feature/nucleo`) deja listo todo lo compartido: la API, los cálculos, los componentes comunes, los estilos, las rutas y un **componente provisional por pantalla**. Así, cada rama de pantalla solo reemplaza archivos dentro de su carpeta.
 3. Los documentos (`README.md`, `context.md`, `docs/`) solo los toca la última rama.
 
-Hay una implementación de referencia ya probada contra un backend simulado en el commit **`cf673bb`** (revertido en `main`). Cada sección de la 4 indica cómo traer sus archivos de ese commit, para no reescribirlos a mano.
+Hay una implementación de referencia en el commit **`cf673bb`** (revertido en `main`). Cada sección de la 4 indica cómo traer sus archivos de ese commit, para no reescribirlos a mano.
+
+> **Ojo: `cf673bb` está hecho sobre el contrato v2.** `feature/nucleo`, `feature/inicio` y `feature/sedes` ya están adaptadas al v3. Quien traiga archivos de `cf673bb` para Empleados o Productos debe aplicar los ajustes de la **sección 6** antes de abrir su PR.
+
+**Estado de las ramas (2026-11-29):**
+
+| Rama | PR | Estado |
+|------|----|--------|
+| `feature/nucleo` | #2 | Hecha y adaptada al v3. Va primero. |
+| `feature/inicio` | #3 | Hecha (base `feature/nucleo`). |
+| `feature/sedes` | #4 | Hecha y adaptada al v3 (base `feature/nucleo`). Probada contra el backend real. |
+| `feature/empleados` | — | Pendiente. Sale de `feature/nucleo` (o de `main` cuando entre la #2). |
+| `feature/productos` | — | Pendiente. Sale de `feature/nucleo` (o de `main` cuando entre la #2). |
+| `docs/cierre` | — | Al final. |
 
 ## 2. Orden y flujo
 
@@ -69,7 +82,7 @@ Las rutas son relativas a la raíz del repositorio. Si un archivo no está en la
 
 ### Rama 1: `feature/nucleo`
 
-**Traer la referencia:**
+**Ya está hecha** (PR #2), con un commit extra que la adapta al v3. Se armó así:
 
 ```bash
 git checkout cf673bb -- angular.json src/index.html src/styles.css \
@@ -77,7 +90,7 @@ git checkout cf673bb -- angular.json src/index.html src/styles.css \
   src/app/app.routes.ts src/app/app.spec.ts src/app/core src/app/shared
 ```
 
-Después se crean a mano los 4 componentes provisionales (no se traen del commit). Todos siguen esta forma, cambiando el nombre:
+Después se crearon a mano los 4 componentes provisionales (no se traen del commit). Todos siguen esta forma, cambiando el nombre:
 
 ```ts
 // src/app/features/sedes/sedes.ts (provisional; lo reemplaza feature/sedes)
@@ -108,25 +121,26 @@ export class Sedes {}
 - **Layout (`app.*`):**
   - Barra superior con botón de menú, menú lateral `NgbOffcanvas` (`.menu-lateral`), `<app-alertas/>` arriba y `<router-outlet/>`.
   - Al iniciar llama a `datos.recargar()`.
-- **`core/api/modelos.ts`:** interfaces `Sede`, `Empleado`, `Proveedor`, `Categoria`, `Producto`, `Stock`, `Venta`, `VentaPorEmpleado`, `Comision` y `ErrorApi`, con los campos del contrato en snake_case.
+- **`core/api/modelos.ts`:** interfaces `Sede`, `Empleado`, `Proveedor`, `Categoria`, `Producto`, `Stock`, `Venta`, `VentaPorEmpleado`, `Comision` y `ErrorApi`, con los campos del contrato en snake_case. Para registrar ventas (v3): `LineaNueva {id_producto, descuento?}`, `VentaNueva {id_empleado, id_cliente, lineas}` y `VentaRegistrada {id_venta, id_empleado, id_cliente, lineas: Venta[]}`.
 - **`core/api/recursos.ts`:**
   - Un servicio por recurso: `SedesApi`, `EmpleadosApi`, `ProveedoresApi`, `CategoriasApi`, `ProductosApi`, `StockApi`, `VentasApi`, `VentasPorEmpleadoApi` (ruta `ventas-por-empleado`) y `ComisionesApi`.
   - Métodos, todos con `Promise`:
     - `listar(filtros?)`
     - `consultar(...clave)`
-    - `crear(registro)`
+    - `crear(nuevo)`: **sin los ids que genera el backend** (sedes, proveedores, categorías, productos, comisiones). Devuelve el registro creado, con su id. Empleados (cédula), stock y acumulados sí llevan su clave.
     - `actualizar(clave[], cuerpo)`: el cuerpo va **sin la PK**.
-    - `eliminar(...clave)`
+    - `eliminar(...clave)`: **no existe** en `VentasApi` ni en `ComisionesApi` (el v3 responde 405); TypeScript no deja llamarlo.
+  - `VentasApi.crear(VentaNueva)` devuelve `VentaRegistrada`. Úsalo por medio de `Operaciones.registrarVenta`.
 - **`core/api/datos.ts`, servicio `Datos`:**
   - Una señal por colección: `sedes()`, `empleados()`, `proveedores()`, `categorias()`, `productos()`, `stock()`, `ventas()`, `ventasPorEmpleado()` y `comisiones()`.
   - Índices: `sedePorId()`, `empleadoPorCedula()`, `proveedorPorId()`, `categoriaPorId()`, `productoPorId()` y `stockPorClave()`, que usa la clave `claveStock(idProducto, idSede)`.
   - `cargado()` y `cargando()`.
   - `recargar(...colecciones)`: sin argumentos recarga todas las colecciones.
-- **`core/api/operaciones.ts`, servicio `Operaciones`.** Hace las operaciones de varias peticiones y devuelve `Resultado {ok, hecho, detalle}`:
-  - `registrarLinea(venta)`:
-    - Valida que la sede del empleado tenga el producto y al menos 1 unidad.
-    - Hace el `POST` de la venta y luego el `PUT` del stock con −1.
-  - `eliminarLinea(venta)`: hace el `DELETE` de la línea y luego devuelve la unidad al stock con +1.
+- **`core/api/operaciones.ts`, servicio `Operaciones`.** Operaciones de negocio; devuelven `Resultado {ok, hecho, detalle}`:
+  - `registrarVenta(ventaNueva)`:
+    - Antes de enviar, revisa con `lineasSinStock` que la sede del empleado tenga cada producto con al menos 1 unidad.
+    - Hace **un solo** `POST /api/ventas` con todas las líneas. El backend asigna `id_venta`, descuenta el stock y guarda todo o nada.
+    - Recarga `ventas` y `stock`. Si salió bien, el resultado trae `registrada` (la venta con su `id_venta`).
   - `actualizarEmpleado(cedula, cambios)`: si el empleado es administrador y cambia de sede, primero deja su sede anterior con `id_admin: null`.
 - **`core/errores/`:**
   - Servicio `Alertas`, con `error(m)`, `exito(m)` (dura 4 s) y `aviso(m)` (dura 8 s).
@@ -136,7 +150,8 @@ export class Sedes {}
   - Conteos: `totalVentas`, `contar`, `ventasPorEmpleado`, `ventasPorProducto` y `ventasPorSede`.
   - Rankings, con empate a favor del menor id: `masVendido` y `sedesConMenosVentas`.
   - Ventas de un producto en una sede: `ventasProductoEnSede` y `empleadoTopProductoEnSede`.
-  - Utilidades: `paginar` (de a 20), `siguienteId`, `agruparPorVenta` y `normalizar`.
+  - Venta nueva: `lineasSinStock(idEmpleado, idsProducto, empleados, stock)`.
+  - Utilidades: `paginar` (de a 20), `agruparPorVenta` y `normalizar`. (`siguienteId` se quitó: en el v3 los ids los genera el backend.)
 - **`shared/`:**
 
   | Componente o servicio | Uso |
@@ -146,7 +161,7 @@ export class Sedes {}
   | `<app-error-campo [control]="form.controls.x" />` | Muestra el mensaje del primer error de un campo ya tocado. |
   | `<app-inicial [nombre]="e.nombre" />` | "Foto" del empleado. |
   | `Confirmacion.preguntar(titulo, mensaje, boton?)` | Devuelve `Promise<boolean>`. |
-  | `validadores.ts` | `obligatorio`, `entero`, `numerico(p, s)`, `mayorQue(n)`, `minimo(n)`, `entre(a, b)`, `maximoCaracteres(n)`, `cedula`, `correo`, `unico(fn, msg)` e `idLibre(fn, msg)`. |
+  | `validadores.ts` | `obligatorio`, `entero`, `numerico(p, s)`, `mayorQue(n)`, `minimo(n)`, `entre(a, b)`, `maximoCaracteres(n)`, `cedula`, `correo`, `unico(fn, msg)` e `idLibre(fn, msg)` (este último solo para la cédula del empleado). |
 
 - **`styles.css`:** paleta `--tl-*` con sus `-rgb`, ajustes de Bootstrap y las clases compartidas:
   - Estructura: `.titulo-seccion`, `.encabezado-seccion`, `.barra-filtros`.
@@ -163,11 +178,7 @@ export class Sedes {}
 
 ### Rama 2: `feature/inicio`
 
-**Traer la referencia:**
-
-```bash
-git checkout cf673bb -- src/app/features/inicio
-```
+**Ya está hecha** (PR #3). No cambia con el v3.
 
 **Archivos:** `inicio.ts`, `inicio.html` e `inicio.css` (reemplazan al provisional).
 
@@ -188,11 +199,7 @@ git checkout cf673bb -- src/app/features/inicio
 
 ### Rama 3: `feature/sedes`
 
-**Traer la referencia:**
-
-```bash
-git checkout cf673bb -- src/app/features/sedes
-```
+**Ya está hecha** (PR #4), adaptada al v3: el formulario de registro ya no pide el id.
 
 **Archivos:** `sedes.ts`, `.html` y `.css`, `sede-detalle.ts` y `.html`, y `sede-form.ts` y `.html`.
 
@@ -206,7 +213,7 @@ git checkout cf673bb -- src/app/features/sedes
   - Cada empleado enlaza a `/empleados?cedula=`.
   - Tiene botones para editar y eliminar. Si la sede tiene registros relacionados, el backend responde 409 y se muestra la alerta.
 - **Formulario:**
-  - Al crear, la sede queda sin administrador.
+  - Al crear, solo se pide el nombre: el id lo genera el backend y la sede queda sin administrador.
   - Al editar, el administrador se elige entre los empleados de esa sede que no administran otra sede.
 
 **Terminado cuando:**
@@ -217,9 +224,11 @@ git checkout cf673bb -- src/app/features/sedes
 
 ### Rama 4: `feature/empleados`
 
-**Traer la referencia:**
+**Traer la referencia y adaptarla al v3** (sección 6.1):
 
 ```bash
+git switch feature/nucleo && git pull   # o main, cuando entre la PR #2
+git switch -c feature/empleados
 git checkout cf673bb -- src/app/features/empleados
 ```
 
@@ -239,30 +248,34 @@ git checkout cf673bb -- src/app/features/empleados
   - `input cedula`: si llega `?cedula=`, se abre ese detalle. Al cerrarlo, se limpia el parámetro.
 - **Detalle (modal):** muestra los datos del empleado, el acumulado y la comisión.
   - Las ventas se agrupan con `agruparPorVenta` y las inválidas llevan la insignia de aviso.
-  - Se puede eliminar una línea o una venta completa, siempre por medio de `Operaciones.eliminarLinea`.
+  - Las ventas **no se pueden eliminar** (v3). Sin botones de eliminar línea ni venta.
 - **Formulario del empleado:**
   - Si el empleado administra una sede y se cambia de sede, se muestra un aviso.
   - Se guarda con `Operaciones.actualizarEmpleado`.
 - **Nueva venta:**
   - Usa un `FormArray` de líneas en el que no se puede repetir producto.
   - Solo ofrece los productos con stock en la sede del empleado; los que tienen 0 unidades aparecen deshabilitados.
-  - Cada línea se guarda con `Operaciones.registrarLinea`. Si unas líneas fallan y otras no, las fallidas quedan en el formulario y el id de la venta queda fijo para reintentar.
+  - Sin campo `id_venta`: lo asigna el backend.
+  - Se guarda con `Operaciones.registrarVenta` (un solo POST con todas las líneas). Si falla, no se guarda nada y el formulario queda como estaba para corregir y reintentar.
 - **Otros formularios:**
   - Editar una venta: cliente y descuento.
   - Acumulado: `ventas_por_empleado`.
-  - Comisión: si no se puede registrar, el botón aparece deshabilitado y se explica el motivo.
+  - Comisión: sin campo de id (lo genera el backend) y sin eliminar. Si no se puede registrar, el botón aparece deshabilitado y se explica el motivo.
 
 **Terminado cuando:**
 
-- Al registrar una venta, el stock baja 1 por línea, y al borrarla vuelve a subir.
+- Al registrar una venta de 2 productos contra el backend real, el stock de cada uno baja 1 en la sede del empleado y la venta aparece con el `id_venta` que asignó el backend.
+- Con un producto sin unidades, la venta no se envía y se avisa cuál.
 - La venta inválida se ve marcada.
 - Al cambiar de sede a un administrador, su sede anterior queda sin administrador.
 
 ### Rama 5: `feature/productos`
 
-**Traer la referencia:**
+**Traer la referencia y adaptarla al v3** (sección 6.2):
 
 ```bash
+git switch feature/nucleo && git pull   # o main, cuando entre la PR #2
+git switch -c feature/productos
 git checkout cf673bb -- src/app/features/productos
 ```
 
@@ -286,8 +299,9 @@ git checkout cf673bb -- src/app/features/productos
   - "Quitar de la sede" se bloquea si el producto tiene ventas en esa sede.
 - **Formulario del producto:**
   - El nombre no se puede repetir dentro de la misma categoría.
-  - Al crear, se pueden agregar filas de stock inicial. Se crea el producto y después una fila por sede; si alguna falla, se avisa en cuál.
-- **Categorías y Proveedores:** cada uno tiene su modal, con su lista y su formulario en línea.
+  - Sin campo de id: lo genera el backend.
+  - Al crear, se pueden agregar filas de stock inicial. Se crea el producto, se toma el `id_producto` de la respuesta y después se crea una fila por sede; si alguna falla, se avisa en cuál.
+- **Categorías y Proveedores:** cada uno tiene su modal, con su lista y su formulario en línea, sin campo de id.
 
 **Terminado cuando:**
 
@@ -374,16 +388,23 @@ protected async guardar(): Promise<void> {
 }
 ```
 
-- **Operaciones de varios pasos** (ventas y su stock, cambio de sede de un administrador): siempre por medio de `Operaciones`, revisando el `Resultado`:
+- **Operaciones de negocio** (registrar una venta, cambio de sede de un administrador): siempre por medio de `Operaciones`, revisando el `Resultado`:
 
 ```ts
-const r = await this.operaciones.registrarLinea(venta);
-if (r.ok) this.alertas.exito(r.detalle);
-else if (r.hecho) this.alertas.aviso(r.detalle);   // se guardó, pero falló un paso secundario
-// si !r.hecho, el error ya se mostró
+const r = await this.operaciones.registrarVenta({
+  id_empleado: v.id_empleado,
+  id_cliente: v.id_cliente.trim(),
+  lineas: v.lineas.map((l) => ({ id_producto: Number(l.id_producto), descuento: Number(l.descuento) })),
+});
+if (r.ok) {
+  this.alertas.exito(r.detalle);   // "Venta 1007 registrada (2 productos)."
+  this.modal.close(true);
+} else {
+  this.alertas.aviso(r.detalle);   // no se guardó nada; el formulario queda igual
+}
 ```
 
-- **IDs nuevos:** el contrato los asigna en el cliente. Se sugiere `siguienteId(ids)` y se valida con `idLibre(...)`. Al editar, el campo del id se deshabilita.
+- **IDs nuevos (v3):** los de sedes, proveedores, categorías, productos, comisiones y ventas los genera el backend. El formulario **no tiene campo de id** y el POST no lo envía (si lo envía, el backend responde 400 "Campo desconocido"). Al editar, el id se muestra como texto. La cédula del empleado sí la escribe el usuario y se valida con `idLibre(...)`.
 - **Eliminar:** siempre se confirma antes, con el modal propio y nunca con `confirm()`:
 
 ```ts
@@ -401,7 +422,6 @@ try {
 
 ```ts
 protected readonly form = new FormGroup({
-  id_sede: new FormControl<number | null>(null, [obligatorio, entero, idLibre(() => ids(), 'Ya existe una sede con este id.')]),
   nombre: new FormControl('', { nonNullable: true, validators: [obligatorio, maximoCaracteres(100)] }),
 });
 ```
@@ -463,3 +483,97 @@ protected readonly form = new FormGroup({
   - Que `git diff --stat main...` solo muestre archivos de la rama.
   - Que pasen `ng build` y `ng test`.
   - Que se cumpla el "Terminado cuando" de la sección 4.
+
+## 6. Ajustes por el contrato v3
+
+El backend implementó el **contrato v3** (`backend/contrato-endpoints-v3.md`). Las diferencias que afectan al front:
+
+| Tema | v2 (con lo que se hizo `cf673bb`) | v3 (lo que hay que hacer) |
+|------|-----------------------------------|---------------------------|
+| Ids | El cliente los enviaba en el POST | El backend genera los de sedes, proveedores, categorías, productos, comisiones y ventas. Enviarlos da **400 "Campo desconocido"**. |
+| Registrar venta | Un POST por línea, con `id_venta` del cliente, y luego un PUT de stock −1 | **Un solo POST** `{id_empleado, id_cliente, lineas: [{id_producto, descuento}]}`. Transaccional (todo o nada). El backend asigna `id_venta` y **descuenta el stock** (409 si no alcanza). |
+| Eliminar venta o línea | DELETE y devolución de stock +1 | **No existe** (405). |
+| Eliminar comisión | DELETE | **No existe** (405). |
+| CORS | No había | Por `CORS_ALLOWED_ORIGINS` en el `.env` del backend. |
+
+`feature/nucleo` ya trae todo esto resuelto (sección 4, rama 1). Lo que sigue es lo que cambia en las pantallas que todavía se traen de `cf673bb`.
+
+### 6.1 `feature/empleados`
+
+1. **`venta-form.ts` y `.html`:**
+   - Quitar el control `id_venta`, `siguienteId`, `idExistente`, `ventaYaExiste`, `bloqueado` y `resultados` (ya no hay fallos parciales ni reintento con el mismo id).
+   - En `guardar()`, en lugar del ciclo con `registrarLinea`, una sola llamada:
+
+     ```ts
+     const v = this.form.getRawValue();
+     const r = await this.operaciones.registrarVenta({
+       id_empleado: v.id_empleado!,
+       id_cliente: v.id_cliente.trim(),
+       lineas: v.lineas.map((l) => ({ id_producto: Number(l.id_producto), descuento: Number(l.descuento) })),
+     });
+     if (r.ok) {
+       this.alertas.exito(r.detalle);
+       this.modal.close(true);
+     } else {
+       this.alertas.aviso(r.detalle); // no se guardó nada; el formulario queda igual
+     }
+     ```
+
+   - El descuento de cada línea se sigue validando con `entre(0, 99.99)` y `numerico(5, 2)`.
+2. **`empleado-detalle.ts` y `.html`:**
+   - Quitar `eliminarLinea()` y `eliminarVenta()`, y sus botones "Eliminar línea" y "Eliminar venta".
+   - Quitar `eliminarComision()` y su botón "Eliminar" de la comisión.
+   - Se quedan: editar la venta, la insignia de venta inválida, y editar y eliminar el acumulado (`ventas-por-empleado` sí tiene DELETE).
+3. **`comision-form.ts`:**
+   - Quitar el control `id_comision`, `siguienteId` e `idLibre`.
+   - Crear con `this.api.crear(cuerpo)`, donde `cuerpo` es `{id_empleado, id_venta, id_producto}`, sin el id.
+   - Al editar, el id se muestra como texto.
+4. **Sin cambios:** `empleado-form` (la cédula la sigue escribiendo el usuario, con `idLibre`), `venta-editar` (el PUT ya manda `id_empleado`, `id_cliente` y `descuento`, que el v3 exige) y `acumulado-form`.
+5. **Venta inválida:** ya no se puede borrar. Por ahora solo se señala. La forma de corregirla está pendiente con el equipo (spec, sección 9).
+
+### 6.2 `feature/productos`
+
+1. **`producto-form.ts` y `.html`:**
+   - Quitar el control `id_producto`, `siguienteId` e `idLibre`, y su campo en la plantilla.
+   - Tomar el id de la respuesta para crear el stock inicial:
+
+     ```ts
+     const creado = await this.api.crear(cuerpo);   // cuerpo sin id_producto
+     for (const f of v.stock) {
+       await this.stockApi.crear({
+         id_producto: creado.id_producto,
+         id_sede: Number(f.id_sede),
+         cantidad: Number(f.cantidad),
+         pto_recompra: Number(f.pto_recompra),
+       });
+     }
+     ```
+
+2. **`categorias.ts`:**
+   - Quitar el control `id_categoria`, `siguienteId` e `idLibre`, y crear con `{nombre, id_proveedor}`.
+   - La lista de proveedores sigue mostrando solo los que no tienen categoría (`uq_categoria_proveedor`).
+3. **`proveedores.ts`:** quitar el control `id_proveedor`, `siguienteId` e `idLibre`, y crear con `{nombre, id_sede}`.
+4. **Sin cambios:** `productos`, `producto-detalle`, `stock-sede` y `stock-form` (el stock sí lleva su clave `id_producto` + `id_sede` en el POST).
+
+### 6.3 Cómo comprobar que no quedó nada del v2
+
+Antes de abrir el PR, en la carpeta de la rama:
+
+```bash
+git grep -n "siguienteId\|registrarLinea\|eliminarLinea\|eliminarComision\|id_venta: Number" -- src/app/features/<carpeta>
+```
+
+No debe salir nada. Si `ng build` falla con `Property 'eliminar' does not exist on type 'VentasApi'` (o `ComisionesApi`), es una llamada que el v3 ya no permite.
+
+### 6.4 Probar contra el backend real
+
+1. En el repo **TrendyLokuraBackend**, copiar `.env.example` a `.env` y agregar el origen del front a CORS:
+
+   ```
+   CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:5173,http://localhost:3000
+   ```
+
+   Si el puerto 8080 está ocupado en tu PC, cambiar también `APP_PORT` (por ejemplo, a `8090`).
+2. Con Docker Desktop abierto: `docker compose up -d --build`. Esto levanta PostgreSQL 17 con los datos de prueba y el backend. Swagger queda en `http://localhost:<APP_PORT>/swagger-ui.html`.
+3. En el front, si se cambió el puerto, poner ese puerto en `src/environments/environment.development.ts` **solo en local, sin hacer commit**. Después, `npm start`.
+4. Las ventas y comisiones que se registren no se pueden borrar. Para volver a los datos de prueba: `docker compose down -v` y luego `up` de nuevo (esto **borra la base**).

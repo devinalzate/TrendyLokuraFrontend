@@ -1,24 +1,26 @@
 # Spec del frontend
 
 > Documento vivo: se completa conversando con el equipo, sesión a sesión.
-> Fuente de verdad del backend: [`backend/contrato-endpoints-v2.md`](backend/contrato-endpoints-v2.md).
+> Fuente de verdad del backend: [`backend/contrato-endpoints-v3.md`](backend/contrato-endpoints-v3.md) (lo implementado). El v2 queda como referencia histórica.
+>
+> **Cambio al contrato v3 (2026-11-29):** el backend genera los ids de sedes, proveedores, categorías, productos y comisiones; una venta se registra con un solo `POST` de varias líneas que descuenta el stock en el servidor; ventas y comisiones ya no se pueden eliminar (405).
 >
 > **Estado (2026-11-29):** revisado con el equipo. Las propuestas iniciales quedaron aprobadas; las dudas que siguen abiertas están en la sección 9.
 
 ## 1. Alcance
 
-Aplicación web para un **administrador** de Trendy Lokura que sirve como fuente de verdad de sedes, empleados y productos, y permite consultar, registrar, modificar y eliminar su información. Consume los 45 endpoints CRUD del contrato v2; los indicadores y conteos se calculan en el front.
+Aplicación web para un **administrador** de Trendy Lokura que sirve como fuente de verdad de sedes, empleados y productos, y permite consultar, registrar, modificar y eliminar su información. Consume los endpoints CRUD del contrato v3; los indicadores y conteos se calculan en el front.
 
 ### Regla de negocio del front: sede de una venta
 
-El contrato v2 no la impone; la define el equipo y la aplica el front.
+La define el equipo. Desde el contrato v3, el backend también la aplica al registrar una venta: descuenta una unidad por línea del stock de la sede del empleado y responde 409 si no hay existencias.
 
 - La **sede de una venta** es la sede del empleado que la realizó (`venta.id_empleado` → `empleados.id_sede`).
 - Una venta es **válida** si esa sede tiene una fila de `stock` para el producto vendido.
-- **Al registrarla**, además, esa fila debe tener **al menos una unidad**: con stock en 0 la venta se bloquea (cada línea descuenta una unidad y el contrato no deja la cantidad por debajo de 0). Para las ventas ya registradas solo se revisa que exista la fila, porque la cantidad cambia con el tiempo.
+- **Al registrarla**, además, esa fila debe tener **al menos una unidad**: con stock en 0 la venta se bloquea (el backend descuenta una unidad por línea y responde 409 si no alcanza). Para las ventas ya registradas solo se revisa que exista la fila, porque la cantidad cambia con el tiempo.
 - `productos.id_sede` se considera un dato informativo (**sede de registro** del producto) y no interviene en la regla.
-- Las ventas que **no cumplen** la regla (por ejemplo, datos ya cargados en la base) no son válidas: **se deben borrar y registrar de nuevo correctamente**.
-- El front **verifica la regla por su cuenta** (no confía solo en el backend): la valida al registrar una venta y **detecta y señala** las ventas existentes que no la cumplen, para que el administrador las borre y las registre de nuevo. Mientras no se corrijan, **sí cuentan** en los indicadores y conteos de ventas.
+- Las ventas que **no cumplen** la regla (por ejemplo, datos ya cargados en la base) no son válidas. Con el contrato v3 **ya no se pueden borrar** (405); cómo se corrigen está pendiente con el equipo (sección 9).
+- El front **verifica la regla por su cuenta** (no confía solo en el backend): la valida antes de registrar una venta y **detecta y señala** las ventas existentes que no la cumplen. Mientras no se corrijan, **sí cuentan** en los indicadores y conteos de ventas.
 
 ### Empates
 
@@ -62,7 +64,7 @@ Cuadrícula de **2×2** con cuatro tarjetas:
 
 | Operación | Campos | Reglas |
 |---|---|---|
-| Registrar | `id_sede`, `nombre` | El id lo asigna el usuario. Nombre obligatorio y único. Se registra sin administrador (`id_admin` null), según el orden de registro del contrato. |
+| Registrar | `nombre` | El id lo genera el backend (enviarlo da 400). Nombre obligatorio y único. Se registra sin administrador (`id_admin` null), según el orden de registro del contrato. |
 | Editar | `nombre`, `id_admin` (opcional) | El id no se edita. El administrador se elige **solo entre los empleados de esa sede** (regla del front). Un empleado no puede administrar dos sedes (409 `uq_sedes_admin`). |
 | Eliminar | — | El backend lo bloquea (409) si la sede tiene empleados, proveedores, productos o stock. Pedir confirmación antes. |
 
@@ -120,15 +122,15 @@ Cuadrícula de **2×2** con cuatro tarjetas:
 
 | Operación | Campos | Reglas |
 |---|---|---|
-| Crear producto | `id_producto`, `nombre`, `id_categoria`, `id_proveedor`, `id_sede` (sede de registro), `precio`; opcionalmente, stock en una o varias sedes | Nombre único dentro de su categoría. Precio > 0. Categoría, proveedor y sede deben existir. Categoría y proveedor se eligen **por separado**: el proveedor del producto puede ser distinto al de su categoría. |
-| Editar producto | `nombre`, `id_categoria`, `id_proveedor`, `id_sede`, `precio` | El id no se edita. |
+| Crear producto | `nombre`, `id_categoria`, `id_proveedor`, `id_sede` (sede de registro), `precio`; opcionalmente, stock en una o varias sedes | Nombre único dentro de su categoría. Precio > 0. Categoría, proveedor y sede deben existir. Categoría y proveedor se eligen **por separado**: el proveedor del producto puede ser distinto al de su categoría. |
+| Editar producto | `nombre`, `id_categoria`, `id_proveedor`, `id_sede`, `precio` | El id lo genera el backend y no se edita. |
 | Eliminar producto | — | Bloqueado (409) si tiene ventas o acumulados. Si procede, su stock se borra en cascada. Pedir confirmación. |
 | Agregar a sede (stock) | `id_sede`, `cantidad`, `pto_recompra` | Solo sedes donde aún no tiene stock. Cantidad ≥ 0. El punto de recompra lo escribe el administrador; es obligatorio (el contrato lo exige) y ≥ 0. |
 | Editar stock | `cantidad`, `pto_recompra` | Ambos ≥ 0. |
-| Proveedor | `id_proveedor`, `nombre`, `id_sede` | Nombre no vacío; la sede es obligatoria. Eliminar se bloquea (409) si tiene categoría o productos. |
-| Categoría | `id_categoria`, `nombre`, `id_proveedor` | Nombre único. Cada proveedor puede tener **una sola** categoría (409 `uq_categoria_proveedor`); la lista muestra solo proveedores libres. Eliminar se bloquea (409) si tiene productos. |
+| Proveedor | `nombre`, `id_sede` (el id lo genera el backend) | Nombre no vacío; la sede es obligatoria. Eliminar se bloquea (409) si tiene categoría o productos. |
+| Categoría | `nombre`, `id_proveedor` (el id lo genera el backend) | Nombre único. Cada proveedor puede tener **una sola** categoría (409 `uq_categoria_proveedor`); la lista muestra solo proveedores libres. Eliminar se bloquea (409) si tiene productos. |
 
-> **Stock al crear el producto:** primero se crea el producto y luego una fila de stock por cada sede elegida. Son peticiones separadas sin transacción conjunta: si alguna falla, se avisa y el stock se puede agregar después desde el detalle.
+> **Stock al crear el producto:** primero se crea el producto (el backend devuelve su id) y luego una fila de stock por cada sede elegida, con ese id. Son peticiones separadas sin transacción conjunta: si alguna falla, se avisa y el stock se puede agregar después desde el detalle.
 
 **Quitar un producto de una sede:**
 
@@ -144,24 +146,22 @@ El menú no tiene una sección de Ventas. Como toda venta la realiza un empleado
 **Registrar una venta**
 
 - Desde el botón **Registrar venta** en la parte superior de Empleados, o desde el pop-up de un empleado (con ese empleado ya seleccionado).
-- Una venta tiene varias **líneas**, una por producto. En el modelo, cada línea es una fila de `venta` con el mismo `id_venta`.
+- Una venta tiene varias **líneas**, una por producto. En el modelo, cada línea es una fila de `venta` con el mismo `id_venta`, que **asigna el backend** (enviarlo da 400).
 - Campos de la venta:
-  - `id_venta`: lo asigna el usuario; se prellena con el mayor id existente + 1 y se puede cambiar.
   - Empleado.
   - Cédula del cliente: texto de 6 a 15 dígitos.
 - Campos de cada línea:
   - Producto: la lista **solo muestra productos con stock en la sede del empleado** (regla de la sección 1). Los productos con cantidad 0 en esa sede aparecen pero **no se pueden elegir**.
   - Descuento: entre 0 y 99,99; por defecto 0.
   - Un producto no puede repetirse en la misma venta (PK `pk_venta`).
-- **Envío:** un `POST /api/ventas` por línea, en orden. No hay transacción conjunta. Si una línea falla, se indica cuáles se guardaron y cuáles no, y se pueden reintentar las fallidas con el mismo `id_venta`.
-- **Stock:** al registrar cada línea, el front **descuenta una unidad** del stock del producto en la sede del empleado (`PUT /api/stock/{id_producto}/{id_sede}`), porque `venta` no tiene cantidad y cada línea cuenta como una unidad. El contrato no lo hace solo. Son peticiones separadas sin transacción: si el descuento falla, se avisa al usuario.
+- **Envío:** un solo `POST /api/ventas` con `{id_empleado, id_cliente, lineas: [{id_producto, descuento}]}`. Es una transacción: si una línea falla, **no se guarda ninguna** y el formulario conserva lo escrito para corregir y reintentar.
+- **Stock:** lo descuenta el **backend**, una unidad por línea en la sede del empleado. El front **no** hace `PUT` de stock al vender; después del registro recarga ventas y stock.
 
-**Ver, editar y eliminar ventas (en el pop-up del empleado)**
+**Ver y editar ventas (en el pop-up del empleado)**
 
-- Lista de ventas del empleado, agrupadas por `id_venta`, con sus productos, cliente y descuentos. Las líneas que no cumplen la regla de la sede aparecen **señaladas** como inválidas, para borrarlas y registrarlas de nuevo.
+- Lista de ventas del empleado, agrupadas por `id_venta`, con sus productos, cliente y descuentos. Las líneas que no cumplen la regla de la sede aparecen **señaladas** como inválidas.
 - **Editar:** se puede cambiar la cédula del cliente (se aplica a todas las líneas de la venta) y el descuento de cada línea. No se cambia el empleado, para no romper la regla de la sede.
-- **Eliminar:** por línea o la venta completa, con confirmación. El backend bloquea (409) una línea que tenga comisión; el mensaje indica eliminar primero la comisión.
-- **Devolución de stock:** al eliminar una línea, el front **devuelve una unidad** al stock del producto en la sede del empleado (`PUT /api/stock/...`). Si esa fila de stock no existe (venta inválida), no hay nada que devolver. Son peticiones separadas: si la devolución falla, se avisa.
+- **Eliminar:** no existe en el contrato v3 (`DELETE` responde 405, para conservar el historial contable). No hay botón de eliminar ventas ni devolución de stock.
 
 **Acumulado (`ventas_por_empleado`, en el pop-up del empleado)**
 
@@ -171,8 +171,8 @@ El menú no tiene una sección de Ventas. Como toda venta la realiza un empleado
 **Comisión (en el pop-up del empleado)**
 
 - **Registrar comisión** solo está disponible si el empleado tiene acumulado (FK `fk_comisiones_empleado`) y todavía no tiene comisión (`uq_comisiones_empleado`); si no, el botón explica por qué está deshabilitado.
-- Campos: `id_comision` y la línea de venta. La lista de líneas **solo muestra ventas de ese empleado** (regla del front; el contrato advierte que las FK no lo garantizan).
-- **Editar** (cambiar la línea de venta) y **Eliminar**. Eliminar la comisión no borra la venta ni el acumulado.
+- Campo: la línea de venta (el `id_comision` lo genera el backend). La lista de líneas **solo muestra ventas de ese empleado** (regla del front; el contrato advierte que las FK no lo garantizan).
+- **Editar** (cambiar la línea de venta). No se puede eliminar: el contrato v3 no tiene `DELETE` de comisiones (405).
 
 ## 3. Paleta de colores y estilo visual
 
@@ -324,18 +324,18 @@ En Bootstrap 5.3 estos componentes traen sus colores fijos, así que se ajustan 
 |---|---|
 | Inicio | Ver el producto más vendido, las 3 sedes con menos ventas, el total de ventas y el empleado que más vende; ir al detalle de cada uno (salvo el total). |
 | Sedes | Listar sedes paginadas; ver detalle (administrador, ventas, empleados); registrar, editar y eliminar sedes; ir al detalle de un empleado. |
-| Empleados | Listar, buscar y filtrar empleados; ver detalle (datos, rol, ventas, comisión, acumulado); registrar, editar y eliminar empleados; registrar, ver, editar y eliminar ventas; gestionar comisión y acumulado. |
+| Empleados | Listar, buscar y filtrar empleados; ver detalle (datos, rol, ventas, comisión, acumulado); registrar, editar y eliminar empleados; registrar, ver y editar ventas; gestionar comisión y acumulado. |
 | Productos | Listar productos paginados y filtrar por categoría; ver sedes con stock y el detalle por sede; crear, editar y eliminar productos; agregar a una sede, editar stock y quitar de una sede; gestionar categorías y proveedores. |
 
 ## 6. Endpoints que usa cada pantalla
 
-Numeración del contrato v2.
+Numeración del contrato v2 (las rutas siguen iguales en el v3, salvo lo indicado).
 
 | Pantalla | Lectura | Escritura |
 |---|---|---|
 | Inicio | 01 sedes, 06 empleados, 21 productos, 26 stock, 31 ventas | — |
 | Sedes | 01 sedes, 06 empleados, 26 stock, 31 ventas | 03 POST, 04 PUT, 05 DELETE sedes |
-| Empleados | 01 sedes, 06 empleados, 21 productos, 26 stock, 31 ventas, 36 ventas por empleado, 41 comisiones | 08 POST, 09 PUT, 10 DELETE empleados; 04 PUT sedes (cambio de sede de un administrador); 33–35 ventas, 38–40 ventas por empleado, 43–45 comisiones |
+| Empleados | 01 sedes, 06 empleados, 21 productos, 26 stock, 31 ventas, 36 ventas por empleado, 41 comisiones | 08 POST, 09 PUT, 10 DELETE empleados; 04 PUT sedes (cambio de sede de un administrador); 33 POST (varias líneas) y 34 PUT ventas, 38–40 ventas por empleado, 43–44 POST y PUT comisiones (sin DELETE en el v3) |
 | Productos | 01 sedes, 06 empleados, 11 proveedores, 16 categorías, 21 productos, 26–27 stock, 31 ventas | 23–25 productos, 28–30 stock, 13–15 proveedores, 18–20 categorías |
 
 ## 7. Reportes y cálculos en el front
@@ -374,7 +374,7 @@ Formato de error del backend: `{status, error, constraint}`.
 | 204 | Eliminación exitosa | No intentar leer un cuerpo JSON. |
 
 Casos específicos ya definidos:
-- Operaciones de varias peticiones sin transacción (crear producto con stock, registrar venta con varias líneas y su descuento de stock, cambiar la sede de un administrador): informar qué se guardó y qué falló.
+- Operaciones de varias peticiones sin transacción (crear producto con stock, cambiar la sede de un administrador): informar qué se guardó y qué falló. Registrar una venta ya es una sola petición transaccional.
 - Eliminaciones: pedir confirmación antes de borrar.
 
 ## 9. Pendientes y preguntas para el backend
@@ -382,7 +382,7 @@ Casos específicos ya definidos:
 ### Resueltas (2026-11-29)
 - Propuestas aprobadas: ventas, comisiones y acumulados en Empleados (2.5); quitar un producto de una sede (2.4); rutas (4); búsqueda por nombre o cédula (2.3).
 - Empates: por orden de id. Sin ventas: todas las tarjetas de Inicio muestran 0.
-- Ventas que no cumplen la regla de la sede: se borran y se registran de nuevo correctamente.
+- Ventas que no cumplen la regla de la sede: se borran y se registran de nuevo correctamente. *(Ya no aplica con el contrato v3: ver "Para revisar en el equipo".)*
 - Empleados y Productos se paginan.
 - Proveedor y categoría del producto son independientes.
 - Errores: alertas propias en la parte superior, en tarjetas con fondo rojo claro, con el texto que envía el backend.
@@ -391,13 +391,14 @@ Casos específicos ya definidos:
 - El front detecta y señala las ventas que no cumplen la regla de la sede.
 - Se descuenta stock al registrar una venta.
 - Punto de recompra: se quita el valor general y el aviso de recompra; el campo `pto_recompra` se mantiene en los formularios de stock porque el contrato lo exige.
-- Con stock en 0 no se puede registrar la venta. Al borrar una línea de venta se devuelve la unidad al stock. Las ventas inválidas cuentan en los indicadores.
+- Con stock en 0 no se puede registrar la venta. Las ventas inválidas cuentan en los indicadores. *(La devolución de stock al borrar una línea ya no aplica: el v3 no permite borrar ventas.)*
 
-### Para revisar en el equipo
-Ninguna por ahora.
+### Para revisar en el equipo (contrato v3, 2026-11-29)
+1. **Ventas inválidas:** ya no se pueden borrar. ¿Cómo se corrigen? Propuesta: permitir editar el empleado de la línea (`PUT /api/ventas/{id_venta}/{id_producto}` lo acepta) solo hacia empleados de una sede con stock del producto. Mientras tanto, solo se señalan.
+2. **Endpoints nuevos del v3** (`/api/reportes/ventas-por-sede`, `/api/stock/bajo-recompra`, `/api/stock/traslado`, `/api/productos/sin-ventas`, `/api/productos/sobre-promedio-categoria`): ¿se usan en alguna pantalla? Por ahora no están en el alcance.
 
 ### Para el backend
-1. **CORS** para el origen del front (obligatorio; en desarrollo se puede usar un proxy).
-2. ¿`descuento` es un porcentaje?
-3. ¿Pueden imponer en la base la regla de la sede de una venta (por ejemplo, con un trigger)?
-4. ¿Agregarán endpoints de reportes? (recomendables, no obligatorios).
+1. **CORS:** resuelto en el v3 con `CORS_ALLOWED_ORIGINS`. Falta agregar `http://localhost:4200` (origen de `ng serve`) a su valor por defecto; mientras tanto, cada uno lo pone en su `.env` del backend.
+2. ¿`descuento` es un porcentaje? (el v3 lo limita a 0–99,99).
+3. Regla de la sede: resuelta en el v3 al registrar ventas (descuento de stock con 409).
+4. Reportes: el v3 agregó endpoints de reportes (ver "Para revisar en el equipo").

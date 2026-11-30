@@ -1,5 +1,7 @@
 # Trendy Lokura — Documentación de endpoints REST
 
+> **Reemplazado por [`contrato-endpoints-v3.md`](contrato-endpoints-v3.md)** (2026-11-29). Se conserva como referencia histórica.
+
 *Versión documental 2.0  |  Noviembre de 2026*
 
 *Contrato técnico de los tres bloques • 45 operaciones CRUD • PostgreSQL / Spring Boot*
