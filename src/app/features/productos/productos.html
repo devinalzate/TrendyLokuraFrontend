@@ -1,0 +1,65 @@
+<div class="encabezado-seccion">
+  <h1 class="titulo-seccion">Productos</h1>
+  <div class="ms-auto d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="abrirCategorias()">Categorías</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="abrirProveedores()">Proveedores</button>
+    <button type="button" class="btn btn-primary" (click)="crear()">Crear producto</button>
+  </div>
+</div>
+
+<div class="chips mb-2" role="group" aria-label="Filtrar por categoría">
+  <button type="button" class="chip" [class.activo]="categoriaFiltro() === null" (click)="filtrar(null)">Todas</button>
+  @for (c of categorias(); track c.id_categoria) {
+    <button type="button" class="chip" [class.activo]="categoriaFiltro() === c.id_categoria" (click)="filtrar(c.id_categoria)">
+      {{ c.nombre }}
+    </button>
+  }
+</div>
+
+<div class="chips mb-4" role="group" aria-label="Consultas de productos">
+  @for (c of consultas; track c.valor) {
+    <button type="button" class="chip" [class.activo]="consulta() === c.valor" (click)="elegirConsulta(c.valor)">
+      {{ c.texto }}
+    </button>
+  }
+</div>
+
+@if (consulta() !== 'todos' && consultando() && !idsConsulta()) {
+  <p class="texto-ayuda">Consultando…</p>
+} @else if (consultaFallida()) {
+  <p>No se pudo hacer la consulta. Inténtalo de nuevo más tarde.</p>
+} @else if (filtrados().length) {
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    @for (p of visibles(); track p.id_producto) {
+      <div class="col">
+        <div
+          class="tarjeta-registro"
+          role="button"
+          tabindex="0"
+          (click)="verDetalles(p.id_producto)"
+          (keydown.enter)="verDetalles(p.id_producto)"
+        >
+          <p class="nombre">{{ p.nombre }}</p>
+          <p class="precio">{{ p.precio | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</p>
+          <dl class="datos">
+            <dt>Categoría</dt>
+            <dd>{{ datos.categoriaPorId().get(p.id_categoria)?.nombre ?? '—' }}</dd>
+            <dt>Proveedor</dt>
+            <dd>{{ datos.proveedorPorId().get(p.id_proveedor)?.nombre ?? '—' }}</dd>
+            <dt>Sede de registro</dt>
+            <dd>{{ datos.sedePorId().get(p.id_sede)?.nombre ?? '—' }}</dd>
+          </dl>
+        </div>
+      </div>
+    }
+  </div>
+  <app-paginador [total]="filtrados().length" [(pagina)]="pagina" />
+} @else if (!datos.productos().length) {
+  <p>No hay productos registrados.</p>
+} @else if (consulta() === 'sin-ventas') {
+  <p>{{ categoriaFiltro() === null ? 'Todos los productos tienen ventas.' : 'Todos los productos de esta categoría tienen ventas.' }}</p>
+} @else if (consulta() === 'sobre-promedio') {
+  <p>{{ categoriaFiltro() === null ? 'Ningún producto supera el precio promedio de su categoría.' : 'Ningún producto de esta categoría supera su precio promedio.' }}</p>
+} @else {
+  <p>No hay productos en esta categoría.</p>
+}
