@@ -5,6 +5,7 @@ Antes de trabajar, lee `context.md` y luego el documento de `docs/` que correspo
 - `docs/spec.md`: pantallas, funciones y endpoints por pantalla.
 - `docs/backend/contrato-endpoints-v2.md`: contrato del backend (fuente de verdad).
 - `docs/stack.md` y `docs/practicas.md`: tecnología y convenciones.
+- `docs/plan-ramas.md`: ramas de implementación, qué archivos toca cada una y formas de código.
 
 Reglas:
 - No inventes reglas, endpoints ni campos que no estén en el contrato v2.

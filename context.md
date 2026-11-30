@@ -77,4 +77,4 @@ Detalle completo en `docs/spec.md`. Resumen:
 - **Preguntas para el backend (se resuelven al analizarlo):** si `descuento` es un porcentaje; si pueden imponer en la base la regla de la sede de una venta (por ejemplo, con un trigger); si agregarán endpoints de reportes (recomendables, no obligatorios).
 
 ### Siguiente
-- Crear la estructura `core/`, `shared/` y `features/`, reemplazar la página de bienvenida por el layout (menú lateral) y empezar las pantallas.
+- Implementar el front por ramas según `docs/plan-ramas.md`: primero `feature/nucleo`, luego `feature/inicio`, `feature/sedes`, `feature/empleados` y `feature/productos` en paralelo, y al final `docs/cierre`. La implementación de referencia está en el commit `cf673bb` (revertido en `main` el 2026-11-29 para integrarla por ramas).
