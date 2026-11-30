@@ -1,0 +1,46 @@
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  color: var(--tl-vino);
+}
+
+.btn-menu {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background: transparent;
+}
+
+.btn-menu span {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tl-vino);
+}
+
+.btn-menu:hover {
+  background: var(--tl-rosa);
+}
+
+.btn-menu:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.principal {
+  min-height: calc(100vh - 4rem);
+  padding: 0.5rem 1.5rem 2rem;
+}
