@@ -1,0 +1,54 @@
+<div class="encabezado-seccion">
+  <h1 class="titulo-seccion">Inicio</h1>
+</div>
+
+<div class="cuadricula">
+  <!-- Producto más vendido -->
+  <section class="indicador">
+    <p class="etiqueta">Producto más vendido</p>
+    @if (productoTop(); as p) {
+      <p class="valor">{{ p.item.nombre }}</p>
+      <p class="detalle">{{ p.ventas }} {{ p.ventas === 1 ? 'venta' : 'ventas' }}</p>
+      <a class="ver" [routerLink]="['/productos']" [queryParams]="{ id: p.item.id_producto }">Ver detalles</a>
+    } @else {
+      <p class="valor">0</p>
+    }
+  </section>
+
+  <!-- Sedes con menos ventas -->
+  <section class="indicador">
+    <p class="etiqueta">Sedes con menos ventas</p>
+    @if (sedesMenos().length) {
+      <ol class="lista-sedes">
+        @for (s of sedesMenos(); track s.item.id_sede) {
+          <li>
+            <span class="nombre">{{ s.item.nombre }}</span>
+            <span class="detalle">{{ s.ventas }} {{ s.ventas === 1 ? 'venta' : 'ventas' }}</span>
+          </li>
+        }
+      </ol>
+      <a class="ver" [routerLink]="['/sedes']" [queryParams]="{ resaltar: idsSedesMenos() }">Ver detalles</a>
+    } @else {
+      <p class="valor">0</p>
+    }
+  </section>
+
+  <!-- Total vendido: sin "ver detalles" -->
+  <section class="indicador">
+    <p class="etiqueta">Total vendido</p>
+    <p class="valor numero">{{ total() }}</p>
+    <p class="detalle">{{ total() === 1 ? 'venta registrada' : 'ventas registradas' }}</p>
+  </section>
+
+  <!-- Empleado que más vende -->
+  <section class="indicador">
+    <p class="etiqueta">Empleado que más vende</p>
+    @if (empleadoTop(); as e) {
+      <p class="valor">{{ e.item.nombre }}</p>
+      <p class="detalle">{{ e.ventas }} {{ e.ventas === 1 ? 'venta' : 'ventas' }}</p>
+      <a class="ver" [routerLink]="['/empleados']" [queryParams]="{ cedula: e.item.cedula }">Ver detalles</a>
+    } @else {
+      <p class="valor">0</p>
+    }
+  </section>
+</div>
