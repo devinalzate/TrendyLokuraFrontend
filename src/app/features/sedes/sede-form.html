@@ -1,0 +1,41 @@
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="modal-header">
+    <h2 class="modal-title h5">{{ sede() ? 'Editar sede' : 'Registrar sede' }}</h2>
+    <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="mb-3">
+      <label class="form-label" for="sede-id">Id de la sede</label>
+      <input id="sede-id" type="number" class="form-control" formControlName="id_sede" />
+      @if (sede()) {
+        <div class="form-text">El id no se puede modificar.</div>
+      }
+      <app-error-campo [control]="form.controls.id_sede" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="sede-nombre">Nombre</label>
+      <input id="sede-nombre" type="text" class="form-control" formControlName="nombre" maxlength="80" />
+      <app-error-campo [control]="form.controls.nombre" />
+    </div>
+    @if (sede()) {
+      <div class="mb-1">
+        <label class="form-label" for="sede-admin">Administrador</label>
+        <select id="sede-admin" class="form-select" formControlName="id_admin">
+          <option [ngValue]="null">Sin administrador</option>
+          @for (e of candidatosAdmin(); track e.cedula) {
+            <option [ngValue]="e.cedula">{{ e.nombre }} ({{ e.cedula }})</option>
+          }
+        </select>
+        <div class="form-text">Solo empleados de esta sede que no administran otra sede.</div>
+      </div>
+    } @else {
+      <p class="texto-ayuda mb-0">La sede se registra sin administrador; se asigna después, al editarla.</p>
+    }
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

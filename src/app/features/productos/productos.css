@@ -1,0 +1,61 @@
+/* Filtro por categoría: chips con borde malva; el activo, ciruela con texto blanco. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--tl-malva);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tl-vino);
+  font-weight: 500;
+}
+
+.chip:hover {
+  background: var(--tl-rosa);
+}
+
+.chip.activo {
+  background: var(--tl-ciruela);
+  border-color: var(--tl-ciruela);
+  color: #fff;
+}
+
+.chip:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+
+.tarjeta-registro:hover {
+  border-color: var(--tl-ciruela);
+}
+
+.nombre {
+  margin: 0;
+  color: var(--tl-vino);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.precio {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--tl-ciruela);
+  font-weight: 700;
+}
+
+.datos {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.datos dt {
+  color: var(--tl-ciruela);
+  font-weight: 600;
+}
+
+.datos dd {
+  margin-bottom: 0.35rem;
+}
