@@ -1,0 +1,79 @@
+<div class="encabezado-seccion">
+  <h1 class="titulo-seccion">Empleados</h1>
+  <div class="ms-auto d-flex gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="registrarVenta()">Registrar venta</button>
+    <button type="button" class="btn btn-primary" (click)="registrar()">Registrar empleado</button>
+  </div>
+</div>
+
+<div class="barra-filtros">
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-4">
+      <label class="form-label mb-1" for="emp-buscar">Buscar</label>
+      <input
+        id="emp-buscar"
+        type="search"
+        class="form-control"
+        placeholder="Nombre o cédula"
+        [value]="busqueda()"
+        (input)="alBuscar($any($event.target).value)"
+      />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label class="form-label mb-1" for="emp-sede">Sede</label>
+      <select
+        id="emp-sede"
+        class="form-select"
+        (change)="alFiltrarSede($any($event.target).value)"
+      >
+        <option value="" [selected]="sedeFiltro() === null">Todas</option>
+        @for (s of sedesOrdenadas(); track s.id_sede) {
+          <option [value]="s.id_sede" [selected]="sedeFiltro() === s.id_sede">{{ s.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <label class="form-label mb-1" for="emp-min">Ventas desde</label>
+      <input
+        id="emp-min"
+        type="number"
+        min="0"
+        class="form-control"
+        [value]="ventasMin() ?? ''"
+        (input)="alCambiarMin($any($event.target).value)"
+      />
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+      <label class="form-label mb-1" for="emp-max">Ventas hasta</label>
+      <input
+        id="emp-max"
+        type="number"
+        min="0"
+        class="form-control"
+        [value]="ventasMax() ?? ''"
+        (input)="alCambiarMax($any($event.target).value)"
+      />
+    </div>
+    <div class="col-lg-1 d-grid">
+      <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">Limpiar</button>
+    </div>
+  </div>
+</div>
+
+@if (filtrados().length) {
+  <ul class="lista list-unstyled">
+    @for (e of visibles(); track e.cedula) {
+      <li class="fila">
+        <app-inicial [nombre]="e.nombre" />
+        <span class="nombre">{{ e.nombre }}</span>
+        <button type="button" class="btn btn-link ver" (click)="verDetalles(e.cedula)">Ver detalles</button>
+      </li>
+    }
+  </ul>
+  <p class="texto-ayuda mt-2 mb-0">{{ filtrados().length }} {{ filtrados().length === 1 ? 'empleado' : 'empleados' }}</p>
+  <app-paginador [total]="filtrados().length" [(pagina)]="pagina" />
+} @else if (datos.empleados().length) {
+  <p>Ningún empleado coincide con la búsqueda o los filtros.</p>
+} @else {
+  <p>No hay empleados registrados.</p>
+}
