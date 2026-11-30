@@ -98,6 +98,16 @@ export class ProductosApi extends RecursoEliminable<
   Omit<Producto, 'id_producto'>
 > {
   protected readonly ruta = 'productos';
+
+  /** GET /api/productos/sin-ventas: productos que nunca aparecieron en una venta. */
+  sinVentas(): Promise<Producto[]> {
+    return firstValueFrom(this.http.get<Producto[]>(this.url(['sin-ventas'])));
+  }
+
+  /** GET /api/productos/sobre-promedio-categoria: precio mayor al promedio de su categoría. */
+  sobrePromedioCategoria(): Promise<Producto[]> {
+    return firstValueFrom(this.http.get<Producto[]>(this.url(['sobre-promedio-categoria'])));
+  }
 }
 
 @Injectable({ providedIn: 'root' })
