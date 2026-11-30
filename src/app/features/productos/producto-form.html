@@ -1,0 +1,104 @@
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="modal-header">
+    <h2 class="modal-title h5">{{ producto() ? 'Editar producto' : 'Crear producto' }}</h2>
+    <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3">
+      @if (producto(); as p) {
+        <div class="col-12">
+          <p class="mb-0"><span class="etiqueta-dato">Id del producto:</span> {{ p.id_producto }}</p>
+        </div>
+      }
+      <div class="col-12">
+        <label class="form-label" for="prod-nombre">Nombre</label>
+        <input id="prod-nombre" type="text" maxlength="100" class="form-control" formControlName="nombre" />
+        <app-error-campo [control]="form.controls.nombre" />
+        @if (nombreRepetido()) {
+          <div class="invalid-feedback d-block">Ya existe un producto con este nombre en la categoría.</div>
+        }
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="prod-cat">Categoría</label>
+        <select id="prod-cat" class="form-select" formControlName="id_categoria">
+          <option [ngValue]="null" disabled>Elige una categoría</option>
+          @for (c of categorias(); track c.id_categoria) {
+            <option [ngValue]="c.id_categoria">{{ c.nombre }}</option>
+          }
+        </select>
+        <app-error-campo [control]="form.controls.id_categoria" />
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="prod-prov">Proveedor</label>
+        <select id="prod-prov" class="form-select" formControlName="id_proveedor">
+          <option [ngValue]="null" disabled>Elige un proveedor</option>
+          @for (p of proveedores(); track p.id_proveedor) {
+            <option [ngValue]="p.id_proveedor">{{ p.nombre }}</option>
+          }
+        </select>
+        <div class="form-text">Puede ser distinto al proveedor de la categoría.</div>
+        <app-error-campo [control]="form.controls.id_proveedor" />
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="prod-sede">Sede de registro</label>
+        <select id="prod-sede" class="form-select" formControlName="id_sede">
+          <option [ngValue]="null" disabled>Elige una sede</option>
+          @for (s of sedes(); track s.id_sede) {
+            <option [ngValue]="s.id_sede">{{ s.nombre }}</option>
+          }
+        </select>
+        <div class="form-text">Dato informativo: no define dónde se vende.</div>
+        <app-error-campo [control]="form.controls.id_sede" />
+      </div>
+      <div class="col-sm-6">
+        <label class="form-label" for="prod-precio">Precio</label>
+        <input id="prod-precio" type="number" min="0" step="0.01" class="form-control" formControlName="precio" />
+        <app-error-campo [control]="form.controls.precio" />
+      </div>
+    </div>
+
+    @if (!producto()) {
+      <h3 class="h6 etiqueta-dato mt-4">Stock inicial (opcional)</h3>
+      <div formArrayName="stock">
+        @for (f of filasStock.controls; track f; let i = $index) {
+          <div class="row g-2 align-items-start mb-2" [formGroupName]="i">
+            <div class="col-sm-5">
+              <label class="visually-hidden" [for]="'st-sede-' + i">Sede</label>
+              <select [id]="'st-sede-' + i" class="form-select" formControlName="id_sede">
+                <option [ngValue]="null" disabled>Sede</option>
+                @for (s of sedes(); track s.id_sede) {
+                  <option [ngValue]="s.id_sede">{{ s.nombre }}</option>
+                }
+              </select>
+              <app-error-campo [control]="f.controls.id_sede" />
+            </div>
+            <div class="col-6 col-sm-3">
+              <label class="visually-hidden" [for]="'st-cant-' + i">Cantidad</label>
+              <input [id]="'st-cant-' + i" type="number" min="0" step="1" class="form-control" placeholder="Cantidad" formControlName="cantidad" />
+              <app-error-campo [control]="f.controls.cantidad" />
+            </div>
+            <div class="col-6 col-sm-3">
+              <label class="visually-hidden" [for]="'st-pto-' + i">Punto de recompra</label>
+              <input [id]="'st-pto-' + i" type="number" min="0" step="1" class="form-control" placeholder="Pto. recompra" formControlName="pto_recompra" />
+              <app-error-campo [control]="f.controls.pto_recompra" />
+            </div>
+            <div class="col-sm-1 d-grid">
+              <button type="button" class="btn btn-outline-secondary" aria-label="Quitar sede" (click)="quitarFilaStock(i)">×</button>
+            </div>
+          </div>
+        }
+      </div>
+      @if (sedesRepetidas()) {
+        <div class="invalid-feedback d-block mb-2">Cada sede puede aparecer una sola vez.</div>
+      }
+      <button type="button" class="btn btn-link p-0" (click)="agregarFilaStock()">+ Agregar stock en una sede</button>
+      <p class="texto-ayuda mt-2 mb-0">También se puede agregar después, desde el detalle del producto.</p>
+    }
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>
