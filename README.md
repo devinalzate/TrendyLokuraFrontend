@@ -4,7 +4,7 @@ Interfaz web de **Trendy Lokura**, una cadena de tiendas de cosméticos con sede
 
 La aplicación consume la API REST del backend: https://github.com/devinalzate/TrendyLokuraBackend
 
-> **Estado:** proyecto Angular inicializado (aún sin pantallas). La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
+> **Estado (2026-11-29):** las cuatro pantallas (Inicio, Sedes, Empleados y Productos) están integradas en `main` y probadas contra el backend real (contrato v3). La spec, el objetivo y las especificaciones están en `docs/`.
 
 ## Stack tecnológico
 
@@ -60,12 +60,7 @@ Angular reemplaza uno por otro según la configuración (`fileReplacements` en `
 
 ### Conexión con el backend (CORS)
 
-El backend corre en otro origen (`http://localhost:8080`), así que el navegador bloquea las peticiones si el backend no permite el origen del front. Hay dos opciones:
-
-- Que el backend configure **CORS** para el origen del front.
-- En desarrollo, usar un **proxy** del servidor de desarrollo.
-
-*Pendiente:* opción elegida y su configuración.
+El backend (repositorio TrendyLokuraBackend) permite los orígenes de `CORS_ALLOWED_ORIGINS` en su `.env`. Hay que incluir `http://localhost:4200`, el origen de `npm start`. Los pasos para levantar el backend con Docker están en [`docs/plan-ramas.md`](docs/plan-ramas.md), sección 6.4.
 
 ## Build
 
@@ -102,12 +97,27 @@ TrendyLokuraFrontend/
     ├── spec.md            Pantallas, funciones, endpoints por pantalla y paleta de colores
     ├── stack.md           Stack tecnológico y versiones
     ├── practicas.md       Prácticas y convenciones de código y de git
+    ├── plan-ramas.md      Plan de implementación por ramas y ajustes al contrato v3
     └── backend/
         ├── contrato-endpoints-v2.md  Contrato anterior (referencia histórica)
         └── contrato-endpoints-v3.md  Contrato de la API (fuente de verdad del backend)
 ```
 
-Dentro de `src/app/` el código se organiza en `core/`, `shared/` y `features/` (ver [`docs/practicas.md`](docs/practicas.md)); esas carpetas se crean a medida que se desarrollan las pantallas.
+Dentro de `src/app/` el código se organiza así (ver [`docs/practicas.md`](docs/practicas.md)):
+
+```
+src/app/
+├── core/
+│   ├── api/        modelos.ts, recursos.ts (las únicas llamadas HTTP), datos.ts (colecciones en memoria), operaciones.ts
+│   ├── errores/    Interceptor de errores y servicio de alertas
+│   └── calculos/   Funciones puras: regla de la sede, indicadores, empates, paginación
+├── shared/         Alertas, paginador, confirmación, error de campo, inicial y validadores
+└── features/
+    ├── inicio/     Indicadores
+    ├── sedes/      Lista, detalle y formulario
+    ├── empleados/  Lista, detalle, formularios de empleado, venta, acumulado y comisión
+    └── productos/  Lista con filtros, detalle, stock por sede, categorías y proveedores
+```
 
 ### Dónde buscar cada cosa
 

@@ -19,12 +19,15 @@ Hay una implementación de referencia en el commit **`cf673bb`** (revertido en `
 
 | Rama | PR | Estado |
 |------|----|--------|
-| `feature/nucleo` | #2 | Hecha y adaptada al v3. Va primero. |
-| `feature/inicio` | #3 | Hecha (base `feature/nucleo`). |
-| `feature/sedes` | #4 | Hecha y adaptada al v3 (base `feature/nucleo`). Probada contra el backend real. |
-| `feature/empleados` | — | Pendiente. Sale de `feature/nucleo` (o de `main` cuando entre la #2). |
-| `feature/productos` | — | Pendiente. Sale de `feature/nucleo` (o de `main` cuando entre la #2). |
-| `docs/cierre` | — | Al final. |
+| `feature/nucleo` | #2 | Integrada en `main`. |
+| `feature/inicio` | #3 | Integrada en `main` (por medio de `feature/nucleo`). |
+| `feature/sedes` | #4 | Integrada en `main` (por medio de `feature/nucleo`). |
+| `fix/nucleo-productos` | #5 | Integrada en `main`. Agrega `ProductosApi.sinVentas()` y `sobrePromedioCategoria()`. |
+| `feature/empleados` | #6 | Integrada en `main`. |
+| `feature/productos` | #7 | Integrada en `main`. |
+| `docs/cierre` | — | Integrada en `main`. |
+
+**Plan completado el 2026-11-29.** Todo quedó probado contra el backend real.
 
 ## 2. Orden y flujo
 
