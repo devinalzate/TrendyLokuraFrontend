@@ -4,7 +4,7 @@ Interfaz web de **Trendy Lokura**, una cadena de tiendas de cosméticos con sede
 
 La aplicación consume la API REST del backend: https://github.com/devinalzate/TrendyLokuraBackend
 
-> **Estado:** las cuatro pantallas (Inicio, Sedes, Empleados y Productos) están implementadas; falta probarlas contra el backend real. La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
+> **Estado:** proyecto Angular inicializado (aún sin pantallas). La spec de pantallas, el objetivo y las especificaciones ya se revisaron con el equipo (ver `docs/`). Las secciones marcadas como *Pendiente* se completan a medida que avanza el desarrollo.
 
 ## Stack tecnológico
 
@@ -95,14 +95,7 @@ TrendyLokuraFrontend/
 │   ├── index.html
 │   ├── styles.css         Estilos globales (Bootstrap se carga desde angular.json)
 │   ├── environments/      environment.ts y environment.development.ts
-│   └── app/
-│       ├── app.*          Layout (barra y menú lateral), rutas y configuración
-│       ├── core/
-│       │   ├── api/       Modelos, servicios de los 9 recursos, datos en memoria y operaciones de varios pasos
-│       │   ├── errores/   Interceptor HTTP y servicio de alertas
-│       │   └── calculos/  Regla de la sede, conteos, rankings y paginación (con pruebas)
-│       ├── shared/        Alertas, paginador, confirmación, inicial, validadores
-│       └── features/      inicio, sedes, empleados, productos
+│   └── app/               Componente raíz, rutas y configuración
 └── docs/                  Documentación
     ├── objetivo.md        Objetivo principal del proyecto
     ├── especificaciones.md  Requisitos y restricciones
@@ -113,7 +106,7 @@ TrendyLokuraFrontend/
         └── contrato-endpoints-v2.md  Contrato de la API (fuente de verdad del backend)
 ```
 
-Convenciones en [`docs/practicas.md`](docs/practicas.md).
+Dentro de `src/app/` el código se organiza en `core/`, `shared/` y `features/` (ver [`docs/practicas.md`](docs/practicas.md)); esas carpetas se crean a medida que se desarrollan las pantallas.
 
 ### Dónde buscar cada cosa
 

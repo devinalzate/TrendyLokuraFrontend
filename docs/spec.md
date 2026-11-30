@@ -349,7 +349,7 @@ El backend no tiene endpoints de reportes ni paginación; el front pide las cole
 | 3 sedes con menos ventas | Conteo de ventas por sede; las sedes sin ventas cuentan con 0. |
 | Total vendido | Número de `id_venta` distintos en `venta`. |
 | Empleado que más vende | Empleado con más líneas en `venta`. No se usa `ventas_por_empleado` porque es manual y puede no coincidir. |
-| Ventas de una sede | Conteo de líneas de `venta` cuya sede es esa sede (igual que las ventas de un empleado). También se usa para las 3 sedes con menos ventas. |
+| Ventas de una sede | Conteo de ventas cuya sede es esa sede. |
 | Ventas de un empleado | Conteo de líneas de `venta` de ese empleado. |
 | Ventas de un producto en una sede | Líneas de `venta` de ese producto hechas por empleados de esa sede. |
 | Empleado que más vende un producto en una sede | Entre esas líneas, el empleado con más. |

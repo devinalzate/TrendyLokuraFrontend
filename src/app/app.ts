@@ -1,31 +1,12 @@
-import { Component, inject, OnInit, TemplateRef } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
-import { Datos } from './core/api/datos';
-import { Alertas } from './shared/alertas';
+import { Component, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
+  imports: [RouterOutlet],
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Alertas],
-  templateUrl: './app.html',
   styleUrl: './app.css',
+  templateUrl: './app.html',
 })
-export class App implements OnInit {
-  private readonly offcanvas = inject(NgbOffcanvas);
-  protected readonly datos = inject(Datos);
-
-  protected readonly secciones = [
-    { ruta: '/inicio', nombre: 'Inicio' },
-    { ruta: '/sedes', nombre: 'Sedes' },
-    { ruta: '/empleados', nombre: 'Empleados' },
-    { ruta: '/productos', nombre: 'Productos' },
-  ];
-
-  ngOnInit(): void {
-    void this.datos.recargar();
-  }
-
-  protected abrirMenu(menu: TemplateRef<unknown>): void {
-    this.offcanvas.open(menu, { panelClass: 'menu-lateral', ariaLabelledBy: 'menu-titulo' });
-  }
+export class App {
+  protected readonly title = signal('trendy-lokura-frontend');
 }
