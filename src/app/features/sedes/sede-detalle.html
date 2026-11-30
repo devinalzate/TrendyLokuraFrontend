@@ -1,0 +1,49 @@
+@if (sede(); as s) {
+  <div class="modal-header">
+    <h2 class="modal-title h5">{{ s.nombre }}</h2>
+    <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <p class="etiqueta-dato">Id</p>
+        <p class="mb-0">{{ s.id_sede }}</p>
+      </div>
+      <div class="col-6">
+        <p class="etiqueta-dato">Número de ventas</p>
+        <p class="mb-0 fw-bold">{{ ventas() }}</p>
+      </div>
+      <div class="col-12">
+        <p class="etiqueta-dato">Administrador</p>
+        @if (admin(); as a) {
+          <p class="mb-0">{{ a.nombre }}</p>
+        } @else {
+          <p class="mb-0">Sin administrador asignado</p>
+        }
+      </div>
+    </div>
+
+    <p class="etiqueta-dato">Empleados ({{ empleados().length }})</p>
+    @if (empleados().length) {
+      <ul class="list-unstyled mb-0">
+        @for (e of empleados(); track e.cedula) {
+          <li class="mb-1">
+            <a href="" (click)="$event.preventDefault(); verEmpleado(e.cedula)">{{ e.nombre }}</a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mb-0">La sede no tiene empleados.</p>
+    }
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger me-auto" (click)="eliminar()">Eliminar</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="editar()">Editar</button>
+  </div>
+} @else {
+  <div class="modal-header">
+    <h2 class="modal-title h5">Sede</h2>
+    <button type="button" class="btn-close btn-close-white" aria-label="Cerrar" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body"><p class="mb-0">La sede ya no existe.</p></div>
+}
